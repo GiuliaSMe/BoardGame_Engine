@@ -21,7 +21,7 @@ public class RuleFactory {
     }
 
     // Recebe o nome do JSON e devolve a regra pronta
-    public static TurnRule createTurn(String name) {
+    public static TurnRule createTurn(String name) throws InvalidConfigurationException {
         // procura o nome na agenda, se não achar, devolve null
         Supplier<TurnRule> receita = TURN.get(name);
 
