@@ -44,6 +44,7 @@ public class RuleFactory {
 
         // jogada: nome do JSON -> classe que vai ser criada
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
+        MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
 
         // vitória
         // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
