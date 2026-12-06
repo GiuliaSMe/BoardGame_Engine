@@ -10,6 +10,7 @@ import engine.exceptions.InvalidConfigurationException;
 import engine.rules.turn.AlternateTurn;
 import engine.rules.turn.ExtraTurnOnScore;
 import engine.rules.turn.TurnRule;
+import engine.rules.move.*;   
 import engine.rules.win.*;   
 import engine.rules.end.*;   
 
@@ -20,6 +21,10 @@ public class RuleFactory {
     // Lista das regras de TURNO.
     // Cada nome do JSON fica ligado ao jeito de criar a regra.
     private static final Map<String, Supplier<TurnRule>> TURN = new HashMap<>();
+
+    // Lista das regras de JOGADA.
+    // Cada nome do JSON fica ligado ao jeito de criar a regra.
+    private static final Map<String, Supplier<MoveRule>> MOVE = new HashMap<>();
 
     // Lista das regras de VITÓRIA.
     // Para criar, precisa receber o pedaço "winCondition" do JSON
@@ -36,6 +41,9 @@ public class RuleFactory {
         // turno: nome do JSON -> classe que vai ser criada
         TURN.put("ALTERNATE", AlternateTurn::new);
         TURN.put("EXTRA_TURN_ON_SCORE", ExtraTurnOnScore::new);
+
+        // jogada: nome do JSON -> classe que vai ser criada
+        MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
 
         // vitória
         // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
@@ -57,6 +65,19 @@ public class RuleFactory {
         // não achou: o JSON escreveu um nome que não existe
         if (receita == null) {
             throw new InvalidConfigurationException("Regra de turno '" + name + "' não reconhecida.");
+        }
+
+        // achou: cria a regra e devolve
+        return receita.get();
+    }
+
+    public static MoveRule createMove(String name) throws InvalidConfigurationException {
+        // procura o nome na lista. Se não estiver lá, vem null (vazio)
+        Supplier<MoveRule> receita = MOVE.get(name);
+
+        // não achou: o JSON escreveu um nome que não existe
+        if (receita == null) {
+            throw new InvalidConfigurationException("Regra de jogada '" + name + "' não reconhecida.");
         }
 
         // achou: cria a regra e devolve
