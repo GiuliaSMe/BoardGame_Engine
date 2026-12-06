@@ -44,12 +44,12 @@ public class RuleFactory {
 
         // jogada: nome do JSON -> classe que vai ser criada
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
+        MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
 
         // vitória
         // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
         WIN.put("MOST_POINTS", cfg -> new MostPointsWin());
-        // quando o AlignmentWin existir, ele vai usar o número do cfg:
-        // WIN.put("ALIGNMENT", cfg -> new AlignmentWin(cfg.getQuantity()));
+        WIN.put("ALIGNMENT", cfg -> new AlignmentWin(cfg.getQuantity()));
 
         // fim de jogo
         // "win" é a regra de vitória. O BoardFullEnd não precisa dela, o WinOrBoardFullEnd precisa.
