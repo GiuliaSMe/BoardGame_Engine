@@ -13,8 +13,7 @@
     },
     "pieces": [
     {
-        "type": "NORMAL",
-        "symbol": "x",
+        "type": "MAN",
         "player": 1,
         "initialPositions": [
         [0, 1], [0, 3], [0, 5], [0, 7], [0, 9],
@@ -24,8 +23,7 @@
         ]
     },
     {
-        "type": "NORMAL",
-        "symbol": "o",
+        "type": "MAN",
         "player": 2,
         "initialPositions": [
         [6, 1], [6, 3], [6, 5], [6, 7], [6, 9],
@@ -47,54 +45,14 @@
         "initialPositions": []
     }
     ],
-    "movement": [
-    {
-        "type": "RELOCATION"
-    }
-    ],
     "rules": {
-    "placement": "EMPTY_POSITION",
-    "move": {
-        "type": "DIAGONAL",
-        "normalPiece": {
-        "directions": ["FORWARD"],
-        "distance": 1
+        "move": "DIAGONAL",
+        "capture": "DRAUGHTS",
+        "promotion": "REACH_OPPOSITE_END",
+        "turn": "ALTERNATE",
+        "winCondition": { 
+            "type": "ELIMINATION" 
         },
-        "kingPiece": {
-        "directions": ["FORWARD", "BACKWARD"],
-        "distance": "UNLIMITED"
-        }
-    },
-    "capture": {
-        "mandatory": true,
-        "normalPiece": {
-        "directions": ["FORWARD", "BACKWARD"],
-        "distance": 2
-        },
-        "kingPiece": {
-        "directions": ["FORWARD", "BACKWARD"],
-        "distance": "UNLIMITED"
-        },
-        "multiple": true,
-        "maximumCapture": true,
-        "capturedPieceRemoval": "AFTER_SEQUENCE"
-    },
-    "promotion": {
-        "condition": "REACH_OPPOSITE_END",
-        "from": "NORMAL",
-        "to": "KING",
-        "duringCapture": "AFTER_SEQUENCE"
-    },
-    "turn": "ALTERNATE",
-    "winCondition": {
-        "type": "NO_PIECES_OR_NO_LEGAL_MOVES"
-    },
-    "endCondition": {
-        "type": "WIN_OR_DRAW",
-        "drawConditions": [
-        "REPETITION",
-        "MOVE_LIMIT"
-        ]
-    }
+        "endCondition": "WIN"
     }
 }
