@@ -206,36 +206,37 @@ Possui coordenadas de linha (`row`) e coluna (`column`) e será uma classe imut�
 
 A posição não representa uma ação: ela identifica apenas um lugar no tabuleiro.
 
+A posição não valida se existe no tabuleiro: essa verificação é feita pelo próprio tabuleiro (`cellExists`).
+
 ### Peça — Piece
 
-Representa uma peça que pode ser movimentada durante a partida.
+Representa uma peça no tabuleiro. É uma classe imutável com:
 
-A classe será abstrata, permitindo a criação de subclasses para representar diferentes tipos de peças.
+- Jogador proprietário;
+- Tipo, em texto (`DEFAULT`, `MAN`, `KING`).
 
-Cada peça possui:
+O símbolo exibido vem do jogador proprietário, a menos que o JSON defina um símbolo próprio para o tipo. É o caso das Damas, onde a dama tem símbolo diferente da peça comum.
 
-- Símbolo;
-- Jogador proprietário.
+O tipo é um texto, e não um `enum`, porque vem do arquivo JSON: assim, um tipo novo não exige alterar o código. O `GameLoader` valida o texto e lança `InvalidConfigurationException` para tipos inexistentes.
 
-O tabuleiro será responsável por armazenar as peças e suas posições.
+Os jogos simples usam o tipo `DEFAULT`. Nas Damas, a promoção substitui a peça `MAN` da casa por uma nova peça `KING` do mesmo dono. No Liga dos Pontos, a caixinha fechada guarda uma peça `DEFAULT` do jogador que a fechou.
 
-Em jogos com evolução de peças, como Damas, uma peça poderá ser substituída por outra de tipo diferente. Por exemplo, uma `NormalPiece` poderá ser substituída por uma `KingPiece`, preservando sua posição e seu jogador proprietário.
+O tabuleiro é responsável por armazenar as peças e suas posições.
 
 ### Movimento — Movement
 
-Representa uma ação realizada no tabuleiro.
+Representa a jogada que o jogador quer fazer.
 
-Será uma classe abstrata, com implementações específicas para diferentes tipos de ação.
+`Movement` é uma classe abstrata, quase vazia, que serve de tipo comum: assim a Engine entrega a jogada à regra sem saber qual jogo está rodando. Cada subclasse tem só os campos que seu jogo usa:
 
-Entre os tipos previstos estão:
+- `CellMovement`: posição escolhida (Jogo da Velha);
+- `ColumnMovement`: apenas a coluna, porque a linha é calculada pela regra de gravidade (Connect Four);
+- `WallMovement`: célula e lado da parede (Liga dos Pontos);
+- `PieceMovement`: posição de origem e de destino (Damas).
 
-- `PlacementMovement`: posicionamento de uma peça;
-- `RelocationMovement`: deslocamento de uma peça entre duas posições;
-- `WallMovement`: colocação de uma parede em um lado de uma célula.
+A regra de movimentação converte o `Movement` recebido para a subclasse que ela utiliza.
 
-O polimorfismo permitirá que cada tipo de movimento forneça as informações necessárias para sua operação.
-
-O movimento não será responsável por validar as regras do jogo. Essa responsabilidade pertence às regras de movimentação.
+O movimento não é responsável por validar as regras do jogo. Essa responsabilidade pertence às regras de movimentação.
 
 ### Regras
 
@@ -287,24 +288,27 @@ A configuração atual do Jogo da Velha utiliza o seguinte formato:
 
 ```json
 {
-  "game": "Jogo da Velha",
-  "board": {
-    "rows": 3,
-    "columns": 3
-  },
-  "players": {
-    "count": 2,
-    "symbols": ["X", "O"]
-  },
-  "rules": {
-    "placement": "EMPTY_POSITION",
-    "turn": "ALTERNATE",
-    "winCondition": {
-      "type": "ALIGNMENT",
-      "quantity": 3
+    "game": "Jogo da Velha",
+
+    "board": { 
+        "type": "GRID", 
+        "rows": 3, 
+        "columns": 3 
     },
-    "endCondition": "WIN_OR_BOARD_FULL"
-  }
+
+    "players": { 
+        "count": 2, 
+        "symbols":["X", "O"] 
+    },
+
+    "rules": {
+        "move": "EMPTY_POSITION",
+        "turn": "ALTERNATE",
+        "winCondition": { 
+            "type": "ALIGNMENT", 
+            "quantity": 3 },
+        "endCondition": "WIN_OR_BOARD_FULL"
+    }
 }
 ```
 
@@ -319,60 +323,51 @@ Os valores marcados com **(WIP)** são planejados, mas ainda não estão dispon�
 | Campo | Descrição | Valores / opções |
 |---|---|---|
 | `game` | Nome do jogo. | Texto livre. |
-| `board` | Configuração do tabuleiro. | Objeto de configuração. |
 | `board.type` | Tipo de tabuleiro. | `GRID` (WIP), `WALLS` (WIP). |
-| `board.rows` | Quantidade de linhas. | Número inteiro. |
-| `board.columns` | Quantidade de colunas. | Número inteiro. |
+| `board.rows` | Quantidade de linhas. | Inteiro maior que 0. |
+| `board.columns` | Quantidade de colunas. | Inteiro maior que 0. |
+| `board.playableCells` | Casas em que é possível jogar. Opcional: se omitido, todas as casas. | `DARK` (WIP). |
 
 #### Jogadores e peças
 
 | Campo | Descrição | Valores / opções |
 |---|---|---|
-| `players` | Configuração dos jogadores. | Objeto de configuração. |
 | `players.count` | Quantidade de jogadores. | Número inteiro. |
-| `players.symbols` | Símbolos utilizados pelos jogadores. | Lista de textos. |
-| `pieces` | Definição das peças do jogo. | Lista de peças (WIP). |
-| `pieces.type` | Tipo de peça. | `NORMAL` (WIP), `KING` (WIP). |
-| `pieces.symbol` | Símbolo da peça. | Texto. |
-| `pieces.player` | Jogador proprietário da peça. | Identificador do jogador (WIP). |
-| `pieces.initialPositions` | Posições iniciais das peças. | Lista de posições (WIP). |
-
-#### Movimentos
-
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `movement` | Configuração dos movimentos disponíveis. | Lista de movimentos (WIP). |
-| `movement.type` | Tipo de ação realizada no tabuleiro. | `PLACEMENT` (WIP), `RELOCATION` (WIP), `WALL` (WIP), `COLUMN_DROP` (WIP). |
-
-- `PLACEMENT`: posicionamento de uma peça em uma célula.
-- `RELOCATION`: deslocamento de uma peça entre duas posições.
-- `WALL`: colocação de uma parede em um lado de uma célula.
-- `COLUMN_DROP`: escolha de uma coluna para posicionar uma peça na posição mais baixa disponível, como no Connect Four.
+| `players.symbols` | Símbolos dos jogadores. | Lista de textos, do tamanho de `count`. |
+| `pieces` | Peças do jogo. Opcional: se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças (WIP). |
+| `pieces.type` | Tipo da peça. | `DEFAULT`, `MAN`, `KING` (WIP). |
+| `pieces.symbol` | Símbolo do tipo. Opcional: se omitido, usa o do jogador. | Texto (WIP). |
+| `pieces.player` | Jogador proprietário, contado a partir de 1. | Número inteiro (WIP). |
+| `pieces.initialPositions` | Posições iniciais, como [linha, coluna] a partir de 0. | Lista de posições (WIP). |
 
 #### Regras
 
 | Campo | Descrição | Valores / opções |
 |---|---|---|
-| `rules` | Conjunto de regras do jogo. | Objeto de configuração. |
-| `rules.placement` | Regra de posicionamento. | `EMPTY_POSITION`. |
-| `rules.move` | Regra de movimentação. | Tipos de validação de movimento (WIP). |
-| `rules.capture` | Regra de captura. | Tipos de captura (WIP). |
-| `rules.turn` | Regra de alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
-| `rules.winCondition` | Condição de vitória. | Objeto de configuração. |
-| `rules.winCondition.type` | Critério utilizado para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`. |
-| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`. |
+| `rules.move` | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY` (WIP), `DIAGONAL` (WIP). |
+| `rules.capture` | Regra de captura. Opcional. | `DRAUGHTS` (WIP). |
+| `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END` (WIP). |
+| `rules.turn` | Alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
+| `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION` (WIP). |
+| `rules.winCondition.quantity` | Quantidade de peças alinhadas. Só para `ALIGNMENT`. | Número inteiro. |
+| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN` (WIP). |
 
-Os valores de regras representam os comportamentos previstos para os jogos já considerados no projeto:
+Significado dos valores:
 
-- `EMPTY_POSITION`: permite posicionar uma peça somente em uma célula vazia.
+- `EMPTY_POSITION`: posiciona uma peça somente em uma célula vazia.
+- `WALL_ON_CELL_SIDE`: coloca uma parede em um lado de uma célula.
+- `GRAVITY`: o jogador escolhe a coluna e a peça cai até a última linha livre, como no Connect Four.
+- `DIAGONAL`: movimento diagonal das Damas. A peça comum anda uma casa para frente e a dama anda várias casas.
+- `DRAUGHTS`: captura das Damas, obrigatória, em sequência, escolhendo o caminho com mais peças capturadas.
+- `REACH_OPPOSITE_END`: a peça comum que chega à última linha do adversário vira dama.
 - `ALTERNATE`: alterna os jogadores a cada jogada.
-- `EXTRA_TURN_ON_SCORE`: concede outra jogada ao jogador que pontuar.
-- `ALIGNMENT`: verifica se um jogador alcançou um alinhamento da quantidade configurada.
-- `MOST_POINTS`: determina o vencedor pela maior pontuação.
-- `WIN_OR_BOARD_FULL`: encerra a partida quando alguém vence ou quando o tabuleiro fica cheio.
-- `BOARD_FULL`: encerra a partida quando o tabuleiro fica cheio.
-
-Os tipos de captura e as regras específicas de movimentação ainda serão definidos conforme a implementação dos jogos que os utilizam.
+- `EXTRA_TURN_ON_SCORE`: concede outra jogada a quem pontuar.
+- `ALIGNMENT`: vence quem alinhar a quantidade configurada de peças na horizontal, vertical ou diagonal.
+- `MOST_POINTS`: vence quem tiver a maior pontuação.
+- `ELIMINATION`: vence quem deixar o adversário sem peças ou sem jogadas.
+- `WIN_OR_BOARD_FULL`: encerra quando alguém vence ou o tabuleiro fica cheio.
+- `BOARD_FULL`: encerra quando o tabuleiro fica cheio.
+- `WIN`: encerra quando alguém vence.
 
 ### 4. Configurar as mecânicas
 

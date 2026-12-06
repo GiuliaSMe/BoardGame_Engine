@@ -1,7 +1,7 @@
 package engine.rules.move;
 
 import engine.board.*;
-import engine.core.Movement;
+import engine.movement.Movement;
 import engine.core.Player;
 
 //contrato de jogada

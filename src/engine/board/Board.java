@@ -5,26 +5,22 @@ import engine.core.*;
 public abstract class Board{    
     protected  int columns; 
     protected int rows;
-    protected String[][] matrixOcupied; 
+    protected Piece[][] matrixOcupied; 
 
     //construtor
     public Board(int rows, int columns){
         this.rows = rows;
         this.columns = columns;
-        this.matrixOcupied = new String[rows][columns]; 
+        this.matrixOcupied = new Piece[rows][columns]; 
     }
-
-    //seta a ocupação né, meio obvio 
-    public abstract void setOcupation(Movement movement, Player player);
-    
-    //verifica se a jogada é válida (posição existe, célula existe)
-    public abstract boolean isValidMove(Movement movement);
 
     /**
      * verifica se a celula existe
      * @return boolean
      */
-    public boolean cellExists(int row, int column){
+    public boolean cellExists(Position position){
+        int row = position.getRow();
+        int column = position.getColumn();
         if ((row > (this.rows-1)) || (column > (this.columns-1))){return false;}
         else if ((row < 0) || (column < 0)){return false;}
         else {return true;}
@@ -34,10 +30,8 @@ public abstract class Board{
      * verifica se a celula está ocupada
      * @return boolean
      */
-    public boolean isCellOcupied(int row, int column){
-        //ou na matriz ocupada tá vazio, ou na matriz paredes tem 4 paredes
-        if (this.matrixOcupied[row][column] != null){return true;}
-        else {return false;}
+    public boolean isCellOcupied(Position position){
+        return getPiece(position) != null;
     }
 
     /**
@@ -54,8 +48,23 @@ public abstract class Board{
         return full;
     }
 
-    //metodos get
+    //getters
     public int getRows(){return this.rows;}
     public int getColumns(){return this.columns;}
     public abstract String getBoard();
+
+    //devolve a peça da celula, ou null se estiver vazia
+    public Piece getPiece(Position position){
+        return matrixOcupied[position.getRow()][position.getColumn()];
+    }
+
+    //colocar uma peça na celula (a regra confere antes se a celula existe)
+    public void setPiece(Position position, Piece piece){
+        matrixOcupied[position.getRow()][position.getColumn()] = piece;
+    }
+
+    //tirar a peça da celula (usado para mover e capturar nas Damas)
+    public void removePiece(Position position){
+        matrixOcupied[position.getRow()][position.getColumn()] = null;
+    }
 }

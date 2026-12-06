@@ -23,7 +23,8 @@ public class GridBoard extends Board{
             board.append(separator);
             board.append(String.format("%2d ", r));
             for (int c = 0; c < columns; c++) {
-                String symbol = matrixOcupied[r][c];
+                Piece piece = matrixOcupied[r][c];
+                String symbol = piece != null ? piece.getSymbol() : null;;
                 board.append("|");
                 board.append(symbol != null ? " " + symbol + " " : "   ");
             }
@@ -32,21 +33,5 @@ public class GridBoard extends Board{
 
         board.append(separator); // linha final
         return board.toString();
-    }
-
-    @Override public void setOcupation(Movement movement, Player player){
-        //TODO
-        int row  = movement.getRow();
-        int column  = movement.getColumn();
-
-        if (isValidMove(movement)){matrixOcupied[row][column] = player.getSymbol();}
-    }
-
-    @Override public boolean isValidMove(Movement movement){
-        int row = movement.getRow();
-        int column = movement.getColumn();
-
-        if(!cellExists(row, column)){return false;}
-        else {return true;}
     }
 }
