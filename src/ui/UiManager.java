@@ -1,69 +1,76 @@
 package ui;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 import engine.board.Board;
-import engine.core.Movement;
 import engine.core.Player;
+import engine.exceptions.InvalidMoveException;
+import engine.movement.Movement;
+import engine.rules.move.MoveRule;
 
 public class UiManager{
-    Scanner scanner = new Scanner(System.in);
+    private Scanner scanner;
 
     public UiManager(Scanner scanner){
         this.scanner = scanner;
     }
 
-    public void showBoard(Board board, Player p1, Player p2){
-        showScore(p1, p2);
+    public void showBoard(Board board, Player[] players){
+        if (anyPoints(players)){showScore(players);}
         System.out.println(board.getBoard());
     }
 
-    public void showScore(Player p1, Player p2){
-        String text = String.format("""
-
-            Score:
-                %s | %s
-                %d | %d
-                """,p1.getSymbol(), p2.getSymbol(), p1.getPoints(), p2.getPoints());
-
-        System.out.println(text);
-    }
-
-    public Movement playerMovement(Player player){
-        System.out.printf("Vez de %s (%s)\n\n", player.getName(), player.getSymbol());
-
-        int line = readInt("Linha: ");
-        int column = readInt("Coluna: ");
-
-        System.out.print("Posição (u=cima, d=baixo, l=esquerda, r=direita): ");
-        String input = scanner.nextLine().trim().toLowerCase();//entrada vazia vira ' ', que o isValidMove recusa
-        char position = input.isEmpty() ? ' ' : input.charAt(0); //por algum motivo nao existe nextchar()
-
-        return new Movement(line, column, position);
-    }
-
-    //lê a linha inteira e converte; nextInt() quebrava o programa se o usuário digitasse letra
-    private int readInt(String label){
-        while (true){
-            System.out.print(label);
-            String input = scanner.nextLine().trim();
-            try {
-                return Integer.parseInt(input);
-            } catch (NumberFormatException e) {
-                showError("\nDigite um número.");
-            }
+    //o placar só aparece quando alguém já pontuou (Jogo da Velha nunca mostra)
+    private boolean anyPoints(Player[] players){
+        for (Player p : players){
+            if (p.getPoints() > 0){return true;}
         }
+        return false;
     }
 
-    public void showError(String ErrorText){
-        System.out.println(ErrorText);
+    private void showScore(Player[] players){
+        List<String> symbols = new ArrayList<>();
+        List<String> points = new ArrayList<>();
+        for (Player p : players){
+            symbols.add(p.getSymbol());
+            points.add(String.valueOf(p.getPoints()));
+        }
+        System.out.println("\nScore:");
+        System.out.println("    " + String.join(" | ", symbols));
+        System.out.println("    " + String.join(" | ", points));
+        System.out.println();
+    }
+
+    //faz as perguntas que a regra mandar e devolve o Movement que a regra montar
+    //a tela não sabe o que "Linha" ou "Coluna" significam, só repete
+    public Movement askMovement(Player player, MoveRule moveRule) throws InvalidMoveException {
+        System.out.printf("Vez de %s\n\n", player.getSymbol());
+
+        List<String> answers = new ArrayList<>();
+        
+        for (String question : moveRule.requiredInputs()){
+            System.out.print(question + ": ");
+            answers.add(scanner.nextLine().trim());
+        }
+        return moveRule.buildMovement(answers);
+    }
+
+    public void showError(String errorText){
+        System.out.println(errorText);
     }
 
     public void showDraw(){
         System.out.println("\nFim de jogo! Empate.");
     }
 
+    //só fala de pontos se o vencedor tem algum (no Jogo da Velha não tem)
     public void showWinner(Player player){
-        System.out.printf("\nFim de jogo! %s (%s) venceu com %d pontos.\n",
-                player.getName(), player.getSymbol(), player.getPoints());
+        if (player.getPoints() > 0){
+            System.out.printf("\nFim de jogo! %s venceu com %d pontos.\n", player.getSymbol(), player.getPoints());
+        } else {
+            System.out.printf("\nFim de jogo! %s venceu.\n", player.getSymbol());
+        }
     }
 }
