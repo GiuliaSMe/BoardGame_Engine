@@ -8,7 +8,9 @@ public final class Piece {
 
     //peça que mostra o símbolo do dono
     public Piece(Player player, String type){
-        this(player, type, null);
+        this.player = player;
+        this.type = type;
+        this.symbol = null;
     }
 
     //peça com símbolo próprio definido no JSON (ex: dama)

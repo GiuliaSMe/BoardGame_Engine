@@ -206,7 +206,7 @@ Possui coordenadas de linha (`row`) e coluna (`column`) e será uma classe imut�
 
 A posição não representa uma ação: ela identifica apenas um lugar no tabuleiro.
 
-A posição não valida se existe no tabuleiro: essa verificação é feita pelo próprio tabuleiro (`cellExists`). Duas posições com a mesma linha e coluna são consideradas iguais (`equals` e `hashCode`).
+A posição não valida se existe no tabuleiro: essa verificação é feita pelo próprio tabuleiro (`cellExists`).
 
 ### Peça — Piece
 
