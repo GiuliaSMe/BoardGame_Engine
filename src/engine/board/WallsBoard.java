@@ -1,6 +1,8 @@
 package engine.board;
 
 import engine.core.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class WallsBoard extends Board{
     private int[][] matrixWalls; 
@@ -16,42 +18,46 @@ public class WallsBoard extends Board{
         this.matrixWalls = new int[rows][columns]; 
     }
 
-    //lógica binária para setar quais paredes estão em que célula
-    public void setWall(Movement movement, Player player){
+    //coloca a parede (e a mesma parede vista pela vizinha) e devolve as células que fecharam
+    //a regra de jogada é quem dá o ponto; o tabuleiro só informa o fato
+    public List<Position> setWall(Position cell, char side){
+        int row = cell.getRow();
+        int column = cell.getColumn();
 
-        char position = movement.getPosition();
-        int row = movement.getRow();
-        int column = movement.getColumn();
-
-        int wall; //parede na célula escolhida
-        int neighborWall; //mesma parede vista pela célula vizinha
-        int neighborrow = row;
+        int wall;
+        int neighborWall;
+        int neighborRow = row;
         int neighborColumn = column;
 
-        //define a parede na celula escolhida e na celula vizinha de acordo com a posiçao da parede
-        switch (position) {
-            case 'u': wall = up;    neighborWall = down;  neighborrow = row - 1;     break;
-            case 'd': wall = down;  neighborWall = up;    neighborrow = row + 1;     break;
+        switch (side) {
+            case 'u': wall = up;    neighborWall = down;  neighborRow = row - 1;       break;
+            case 'd': wall = down;  neighborWall = up;    neighborRow = row + 1;       break;
             case 'l': wall = left;  neighborWall = right; neighborColumn = column - 1; break;
             case 'r': wall = right; neighborWall = left;  neighborColumn = column + 1; break;
-            default: return;
+            default: return new ArrayList<>();
         }
 
-        //adiciona parede e verifica se fechou a célula
+        List<Position> closed = new ArrayList<>();
+
         this.matrixWalls[row][column] = this.matrixWalls[row][column] | wall;
-        setOcupation(movement, player); //nao só seta a ocupacao de uma celula fechada, mas tambem verifica se as condiçoes para fechamento foram atendidas
+        if (isCellClosed(cell)){closed.add(cell);}
 
-        //ajusta célula adjacente e verifica se ela também fechou
-        if (cellExists(neighborrow, neighborColumn)){
-            this.matrixWalls[neighborrow][neighborColumn] = this.matrixWalls[neighborrow][neighborColumn] | neighborWall;
-            Movement neighbordMovement = new Movement(neighborrow, neighborColumn, 'u'); //posiçao escolhida arbitrariamente enquanto não temos um movement generico
-            setOcupation(neighbordMovement, player);
+        Position neighbor = new Position(neighborRow, neighborColumn);
+        if (cellExists(neighbor)){
+            this.matrixWalls[neighborRow][neighborColumn] = this.matrixWalls[neighborRow][neighborColumn] | neighborWall;
+            if (isCellClosed(neighbor)){closed.add(neighbor);}
         }
+        return closed;
+    }
+
+    //célula fechada = as 4 paredes colocadas
+    private boolean isCellClosed(Position position){
+        return this.matrixWalls[position.getRow()][position.getColumn()] == 0b1111;
     }
 
     //verifica se a parede está ocupada
-    public boolean isWallOcupied(int row, int column, char position){
-        switch (position) {
+    public boolean isWallOcupied(int row, int column, char side){
+        switch (side) {
             case 'u':
                 if ((this.matrixWalls[row][column] & up) != 0){return true;}
                 else {return false;}
@@ -67,6 +73,10 @@ public class WallsBoard extends Board{
             default:
                 return false;
         }
+    }
+
+    public boolean isWallOcupied(Position position, char side){
+        return isWallOcupied(position.getRow(), position.getColumn(), side);
     }
 
     @Override public String getBoard(){
@@ -91,7 +101,8 @@ public class WallsBoard extends Board{
             board.append(String.format("%2d ", l));
             for (int c = 0; c < columns; c++) {
                 board.append(isWallOcupied(l, c, 'l') ? "|" : " ");
-                String symbol = matrixOcupied[l][c];
+                Piece piece = matrixOcupied[l][c];
+                String symbol = piece != null ? piece.getSymbol() : null;
                 board.append(symbol != null ? " " + symbol + " " : "   ");
             }
             board.append(isWallOcupied(l, columns - 1, 'r') ? "|" : " ");
@@ -107,28 +118,5 @@ public class WallsBoard extends Board{
         board.append("+\n");
 
         return board.toString();
-    }
-
-    @Override public boolean isValidMove(Movement movement){
-
-        char position = movement.getPosition();
-        int row = movement.getRow();
-        int column = movement.getColumn();
-
-        if (position != 'u' && position != 'd' && position != 'l' && position != 'r'){return false;}
-        else if(!cellExists(row, column)){return false;}
-        else if(isWallOcupied(row, column, position)){return false;}
-        else {return true;}
-    }
-
-    @Override public void setOcupation(Movement movement, Player player){
-
-        int row = movement.getRow();
-        int column = movement.getColumn();
-
-        if (this.matrixWalls[row][column] == 0b1111 && this.matrixOcupied[row][column] == null){
-            this.matrixOcupied[row][column] = player.getSymbol();
-            player.addPoints(1);
-        }
     }
 }

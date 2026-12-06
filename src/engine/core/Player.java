@@ -1,14 +1,13 @@
 package engine.core;
+
 public class Player{
     //atributos
-    private String name;
-    private String symbol; //simbolo q aparece na celula ocupada 
-    private int id; //posição no array players, 2 players 2 numeros.
-    private int points = 0;
+    private String symbol; //simbolo q aparece na celula ocupada e identifica o jogador
+    private int id; //posição do jogador no array players (começa em 0)
+    private int points = 0; //todo jogador tem contador; só alguns jogos usam
 
     //construtor
-    public Player(String name, String symbol, int id){
-        this.name = name;
+    public Player(String symbol, int id){
         this.symbol = symbol;
         this.id = id;
     }
@@ -18,6 +17,5 @@ public class Player{
     //getters
     public int getPoints(){return this.points;}
     public int getId(){return this.id;}
-    public String getName(){return this.name;}
     public String getSymbol(){return this.symbol;}
 }
