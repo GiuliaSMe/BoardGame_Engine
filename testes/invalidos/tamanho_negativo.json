@@ -1,0 +1,11 @@
+{
+    "game": "Teste - tamanho negativo",
+    "board": { "type": "GRID", "rows": -3, "columns": 3 },
+    "players": { "count": 2, "symbols": ["X", "O"] },
+    "rules": {
+        "move": "EMPTY_POSITION",
+        "turn": "ALTERNATE",
+        "winCondition": { "type": "ALIGNMENT", "quantity": 3 },
+        "endCondition": "WIN_OR_BOARD_FULL"
+    }
+}
