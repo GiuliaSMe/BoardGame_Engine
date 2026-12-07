@@ -2,14 +2,15 @@
 {
     "game": "Damas Internacionais",
     "board": {
-    "type": "GRID",
-    "rows": 10,
-    "columns": 10,
-    "playableCells": "DARK"
+        "type": "GRID",
+        "rows": 10,
+        "columns": 10,
+        "playableCells": "DARK"
     },
     "players": {
-    "count": 2,
-    "symbols": ["x", "o"]
+        "count": 2,
+        "symbols": ["x", "o"],
+        "directions": ["DOWN", "UP"]
     },
     "pieces": [
     {

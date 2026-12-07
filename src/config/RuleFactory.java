@@ -7,9 +7,7 @@ import java.util.function.Function;  // guarda um jeito de criar algo, mas preci
 
 import config.GameConfig.WinConfig;
 import engine.exceptions.InvalidConfigurationException;
-import engine.rules.turn.AlternateTurn;
-import engine.rules.turn.ExtraTurnOnScore;
-import engine.rules.turn.TurnRule;
+import engine.rules.turn.*;
 import engine.rules.move.*;   
 import engine.rules.win.*;   
 import engine.rules.end.*;   
@@ -45,16 +43,20 @@ public class RuleFactory {
         // jogada: nome do JSON -> classe que vai ser criada
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
         MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
+        MOVE.put("GRAVITY", GravityMove::new);
+        MOVE.put("DIAGONAL", DiagonalMove::new);
 
-        // vitória
-        // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
+        //vitória
+        //"cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
         WIN.put("MOST_POINTS", cfg -> new MostPointsWin());
         WIN.put("ALIGNMENT", cfg -> new AlignmentWin(cfg.getQuantity()));
+        WIN.put("ELIMINATION", cfg -> new EliminationWin());
 
         // fim de jogo
         // "win" é a regra de vitória. O BoardFullEnd não precisa dela, o WinOrBoardFullEnd precisa.
         END.put("BOARD_FULL", win -> new BoardFullEnd());
         END.put("WIN_OR_BOARD_FULL", win -> new WinOrBoardFullEnd(win));
+        END.put("WIN", win -> new WinEnd(win));
     }
 
     // Recebe o nome do turno (ex: "ALTERNATE") e devolve a regra criada.

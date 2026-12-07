@@ -64,7 +64,7 @@ public class GameManager{
         while (true) {
             try {
                 Movement move = ui.askMovement(player, moveRule);
-                if (moveRule.isValid(board, move)) {return move;}
+                if (moveRule.isValid(board, move, player)) {return move;}
                 ui.showError("\nJogada inválida, tente de novo.");
             } catch (InvalidMoveException e) {
                 ui.showError("\n" + e.getMessage());
@@ -76,4 +76,5 @@ public class GameManager{
         if (state.getWinner() == null) {ui.showDraw();}
         else {ui.showWinner(state.getWinner());}
     }
+    
 }
