@@ -348,7 +348,7 @@ Os valores marcados com **(WIP)** são planejados, mas ainda não estão dispon�
 | `rules.capture` | Regra de captura. captura simples, opcional | `DRAUGHTS`  |
 | `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END`  |
 | `rules.turn` | Alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
-| `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION` (WIP). |
+| `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION`  |
 | `rules.winCondition.quantity` | Quantidade de peças alinhadas. Só para `ALIGNMENT`. | Número inteiro. |
 | `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`  |
 
@@ -364,7 +364,7 @@ Significado dos valores:
 - `EXTRA_TURN_ON_SCORE`: concede outra jogada a quem pontuar.
 - `ALIGNMENT`: vence quem alinhar a quantidade configurada de peças na horizontal, vertical ou diagonal.
 - `MOST_POINTS`: vence quem tiver a maior pontuação.
-- `ELIMINATION`: vence quem deixar o adversário sem peças ou sem jogadas.
+- `ELIMINATION`: vence quem for o único com peças no tabuleiro
 - `WIN_OR_BOARD_FULL`: encerra quando alguém vence ou o tabuleiro fica cheio.
 - `BOARD_FULL`: encerra quando o tabuleiro fica cheio.
 - `WIN`: encerra quando alguém vence.
