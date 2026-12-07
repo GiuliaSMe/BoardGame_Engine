@@ -314,60 +314,83 @@ A configuração atual do Jogo da Velha utiliza o seguinte formato:
 
 ### 3. Entendendo os campos
 
-As tabelas abaixo documentam os campos e valores previstos para a configuração dos jogos.
-
-Os valores marcados com **(WIP)** são planejados, mas ainda não estão disponíveis na implementação. A marcação poderá ser removida quando o respectivo recurso estiver implementado.
+As tabelas abaixo listam todos os campos aceitos e os valores que a Engine reconhece hoje. Um nome que não está na tabela faz o jogo parar com uma mensagem de erro (por exemplo, `Regra de vitória 'SUPER_WIN' não reconhecida.`).
 
 #### Identificação e tabuleiro
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `game` | Nome do jogo. | Texto livre. |
-| `board.type` | Tipo de tabuleiro. | `GRID` (WIP), `WALLS` (WIP). |
-| `board.rows` | Quantidade de linhas. | Inteiro maior que 0. |
-| `board.columns` | Quantidade de colunas. | Inteiro maior que 0. |
-| `board.playableCells` | Casas em que é possível jogar. Opcional: se omitido, todas as casas. | `DARK` (WIP). |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `game` | sim | Nome do jogo, mostrado ao iniciar a partida. | Texto livre. |
+| `board.type` | sim | Tipo de tabuleiro. | `GRID` (só casas), `WALLS` (casas e paredes). |
+| `board.rows` | sim | Quantidade de linhas. | Inteiro maior que 0. |
+| `board.columns` | sim | Quantidade de colunas. | Inteiro maior que 0. |
+| `board.playableCells` | não | Casas em que é possível jogar. Se omitido, todas. | `DARK` (WIP: lido, mas ainda não usado pela Engine). |
 
 #### Jogadores e peças
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `players.count` | Quantidade de jogadores. | Número inteiro. |
-| `players.symbols` | Símbolos dos jogadores. | Lista de textos, do tamanho de `count`. |
-| `pieces` | Peças do jogo. Opcional: se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças  |
-| `pieces.type` | Tipo da peça. | `DEFAULT`, `MAN`, `KING`  |
-| `pieces.symbol` | Símbolo do tipo. Opcional: se omitido, usa o do jogador. | Texto  |
-| `pieces.player` | Jogador proprietário, contado a partir de 1. | Número inteiro  |
-| `pieces.initialPositions` | Posições iniciais, como [linha, coluna] a partir de 0. | Lista de posições  |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `players.count` | sim | Quantidade de jogadores. | Inteiro, pelo menos 1, igual à quantidade de símbolos. |
+| `players.symbols` | sim | Símbolo de cada jogador, na ordem de jogada. | Lista de textos, sem repetidos. |
+| `players.directions` | não | Para que lado as peças de cada jogador andam. Só para jogos com peças que se movem. | Lista com `UP`, `DOWN`, `LEFT` ou `RIGHT`, um por jogador. |
+| `pieces` | não | Peças do jogo. Se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças. |
+| `pieces.type` | sim (se houver `pieces`) | Tipo da peça. | `DEFAULT`, `MAN` (peça comum), `KING` (dama). |
+| `pieces.symbol` | não | Símbolo próprio do tipo. Se omitido, usa o do jogador. | Texto. |
+| `pieces.player` | sim (se houver `pieces`) | Dono da peça, contado a partir de 1. | Inteiro. |
+| `pieces.initialPositions` | sim (se houver `pieces`) | Onde as peças começam, como `[linha, coluna]` a partir de 0. | Lista de posições (pode ser vazia). |
 
 #### Regras
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `rules.move` | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY` , `DIAGONAL`  |
-| `rules.capture` | Regra de captura. captura simples, opcional | `DRAUGHTS`  |
-| `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END`  |
-| `rules.turn` | Alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
-| `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION`  |
-| `rules.winCondition.quantity` | Quantidade de peças alinhadas. Só para `ALIGNMENT`. | Número inteiro. |
-| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`  |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `rules.move` | sim | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY`, `DIAGONAL`. |
+| `rules.capture` | não | Regra de captura. | `DRAUGHTS`. |
+| `rules.promotion` | não | Regra de promoção de peças. | `REACH_OPPOSITE_END`. |
+| `rules.turn` | sim | Quem joga depois. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
+| `rules.winCondition.type` | sim | Critério para decidir o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION`. |
+| `rules.winCondition.quantity` | só com `ALIGNMENT` | Quantas peças em linha para vencer. | Inteiro maior que 0 que caiba no tabuleiro. |
+| `rules.endCondition` | sim | Quando a partida termina. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`. |
 
 Significado dos valores:
 
-- `EMPTY_POSITION`: posiciona uma peça somente em uma célula vazia.
-- `WALL_ON_CELL_SIDE`: coloca uma parede em um lado de uma célula.
-- `GRAVITY`: o jogador escolhe a coluna e a peça cai até a última linha livre, como no Connect Four.
-- `DIAGONAL`: movimento diagonal das Damas. A peça comum anda uma casa para frente e a dama anda várias casas.
-- `DRAUGHTS`: captura das Damas, obrigatória, em sequência, escolhendo o caminho com mais peças capturadas.
+- `EMPTY_POSITION`: coloca uma peça numa célula vazia.
+- `WALL_ON_CELL_SIDE`: coloca uma parede num lado de uma célula. Exige `board.type` `WALLS`.
+- `GRAVITY`: o jogador escolhe a coluna e a peça cai até a última linha livre.
+- `DIAGONAL`: a peça comum anda uma casa na diagonal para a frente; a dama anda várias casas com o caminho livre.
+- `DRAUGHTS`: captura das Damas, pulando uma peça adversária.
 - `REACH_OPPOSITE_END`: a peça comum que chega à última linha do adversário vira dama.
-- `ALTERNATE`: alterna os jogadores a cada jogada.
-- `EXTRA_TURN_ON_SCORE`: concede outra jogada a quem pontuar.
-- `ALIGNMENT`: vence quem alinhar a quantidade configurada de peças na horizontal, vertical ou diagonal.
-- `MOST_POINTS`: vence quem tiver a maior pontuação.
-- `ELIMINATION`: vence quem for o único com peças no tabuleiro
-- `WIN_OR_BOARD_FULL`: encerra quando alguém vence ou o tabuleiro fica cheio.
-- `BOARD_FULL`: encerra quando o tabuleiro fica cheio.
-- `WIN`: encerra quando alguém vence.
+- `ALTERNATE`: a vez passa para o próximo jogador.
+- `EXTRA_TURN_ON_SCORE`: quem pontua joga de novo.
+- `ALIGNMENT`: vence quem alinhar `quantity` peças na horizontal, vertical ou diagonal.
+- `MOST_POINTS`: vence quem tiver mais pontos.
+- `ELIMINATION`: vence o único jogador que ainda tem peças.
+- `WIN_OR_BOARD_FULL`: termina quando alguém vence ou o tabuleiro enche.
+- `BOARD_FULL`: termina quando o tabuleiro enche.
+- `WIN`: termina quando alguém vence.
+
+#### O que a Engine confere antes de começar
+
+Ao carregar o arquivo, o `ConfigValidator` recusa a configuração, com uma mensagem clara, quando:
+
+- falta um campo obrigatório;
+- `rows` ou `columns` é menor ou igual a 0;
+- `players.count` é menor que 1 ou diferente da quantidade de símbolos;
+- há símbolos repetidos;
+- `ALIGNMENT` está sem `quantity`, ou a `quantity` não cabe no tabuleiro;
+- `WALL_ON_CELL_SIDE` é usado num tabuleiro que não é `WALLS`.
+
+Arquivos com esses erros, para teste, ficam em `testes/invalidos/`.
+
+#### Exemplos
+
+Cada jogo suportado tem seu arquivo completo em `games/`:
+
+| Jogo | Arquivo | Destaques |
+|---|---|---|
+| Jogo da Velha | `games/jogo_da_velha.json` | `GRID` 3x3, `EMPTY_POSITION`, alinhar 3 |
+| Liga dos Pontos | `games/liga_pontos.json` | `WALLS`, `WALL_ON_CELL_SIDE`, `EXTRA_TURN_ON_SCORE`, `MOST_POINTS` |
+| Connect Four | `games/connect_four.json` | `GRID` 6x7, `GRAVITY`, alinhar 4 |
+| Damas Internacionais | `games/damas_internacionais.json` | `GRID` 10x10, `pieces`, `directions`, `DIAGONAL`, `DRAUGHTS`, `REACH_OPPOSITE_END`, `ELIMINATION` |
 
 ### 4. Configurar as mecânicas
 
