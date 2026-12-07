@@ -81,10 +81,13 @@ public class GameFactory{
             //no JSON o jogador conta a partir de 1; no array, a partir de 0
             int playerNumber = cfg.getPlayer();
             if (playerNumber < 1 || playerNumber > players.length) {
-                throw new InvalidConfigurationException("Peça com jogador " + playerNumber
-                        + ", mas o jogo tem " + players.length + " jogadores.");
+                throw new InvalidConfigurationException("Peça com jogador " + playerNumber + ", mas o jogo tem " + players.length + " jogadores.");
             }
             Player owner = players[playerNumber - 1];
+            //anota o símbolo próprio do tipo (ex: dama), mesmo que não haja peças iniciais dele
+            if (cfg.getSymbol() != null) {
+                owner.setPieceSymbol(cfg.getType(), cfg.getSymbol());
+            }
 
             if (cfg.getInitialPositions() == null) {
                 throw new InvalidConfigurationException("A peça do tipo '" + cfg.getType()

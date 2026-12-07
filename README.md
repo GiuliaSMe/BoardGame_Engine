@@ -334,23 +334,23 @@ Os valores marcados com **(WIP)** são planejados, mas ainda não estão dispon�
 |---|---|---|
 | `players.count` | Quantidade de jogadores. | Número inteiro. |
 | `players.symbols` | Símbolos dos jogadores. | Lista de textos, do tamanho de `count`. |
-| `pieces` | Peças do jogo. Opcional: se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças (WIP). |
-| `pieces.type` | Tipo da peça. | `DEFAULT`, `MAN`, `KING` (WIP). |
-| `pieces.symbol` | Símbolo do tipo. Opcional: se omitido, usa o do jogador. | Texto (WIP). |
-| `pieces.player` | Jogador proprietário, contado a partir de 1. | Número inteiro (WIP). |
-| `pieces.initialPositions` | Posições iniciais, como [linha, coluna] a partir de 0. | Lista de posições (WIP). |
+| `pieces` | Peças do jogo. Opcional: se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças  |
+| `pieces.type` | Tipo da peça. | `DEFAULT`, `MAN`, `KING`  |
+| `pieces.symbol` | Símbolo do tipo. Opcional: se omitido, usa o do jogador. | Texto  |
+| `pieces.player` | Jogador proprietário, contado a partir de 1. | Número inteiro  |
+| `pieces.initialPositions` | Posições iniciais, como [linha, coluna] a partir de 0. | Lista de posições  |
 
 #### Regras
 
 | Campo | Descrição | Valores / opções |
 |---|---|---|
-| `rules.move` | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY` (WIP), `DIAGONAL` (WIP). |
-| `rules.capture` | Regra de captura. Opcional. | `DRAUGHTS` (WIP). |
-| `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END` (WIP). |
+| `rules.move` | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY` , `DIAGONAL`  |
+| `rules.capture` | Regra de captura. captura simples, opcional | `DRAUGHTS`  |
+| `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END`  |
 | `rules.turn` | Alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
 | `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION` (WIP). |
 | `rules.winCondition.quantity` | Quantidade de peças alinhadas. Só para `ALIGNMENT`. | Número inteiro. |
-| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN` (WIP). |
+| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`  |
 
 Significado dos valores:
 
