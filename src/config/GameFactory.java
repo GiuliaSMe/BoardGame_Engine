@@ -12,6 +12,8 @@ import engine.rules.end.EndCondition;
 import engine.rules.move.MoveRule;
 import engine.rules.turn.TurnRule;
 import engine.rules.win.WinCondition;
+import engine.rules.capture.CaptureRule;
+import engine.rules.promotion.PromotionRule;
 import ui.UiManager;
 
 //monta a partida a partir do GameConfig: tabuleiro, jogadores, regras e GameManager
@@ -39,7 +41,13 @@ public class GameFactory{
         WinCondition win = RuleFactory.createWin(config.getRules().getWinCondition());
         EndCondition end = RuleFactory.createEnd(config.getRules().getEndCondition(), win);
 
-        return new GameManager(board, players, moveRule, turnRule, win, end, ui);
+        //captura e promoção são opcionais: sem o campo no JSON, a regra fica null
+        String captureName = config.getRules().getCapture();
+        String promotionName = config.getRules().getPromotion();
+        CaptureRule capture = captureName == null ? null : RuleFactory.createCapture(captureName);
+        PromotionRule promotion = promotionName == null ? null : RuleFactory.createPromotion(promotionName);
+
+        return new GameManager(board, players, moveRule, turnRule, win, end, capture, promotion, ui);
     }
 
     private static Board createBoard(GameConfig.BoardConfig cfg) throws InvalidConfigurationException{
