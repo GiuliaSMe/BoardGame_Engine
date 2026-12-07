@@ -5,11 +5,19 @@ public class Player{
     private String symbol; //simbolo q aparece na celula ocupada e identifica o jogador
     private int id; //posição do jogador no array players (começa em 0)
     private int points = 0; //todo jogador tem contador; só alguns jogos usam
+    private Direction direction; //para onde o jogador "olha"; null = jogo sem direção
 
-    //construtor
+    //construtores
     public Player(String symbol, int id){
         this.symbol = symbol;
         this.id = id;
+        this.direction = null;
+    }
+
+    public Player(String symbol, int id, Direction direction){
+        this.symbol = symbol;
+        this.id = id;
+        this.direction = direction;
     }
 
     public void addPoints(int pointAmount){this.points += pointAmount;}
@@ -18,4 +26,5 @@ public class Player{
     public int getPoints(){return this.points;}
     public int getId(){return this.id;}
     public String getSymbol(){return this.symbol;}
+    public Direction getDirection(){return this.direction;}
 }

@@ -44,9 +44,10 @@ public class RuleFactory {
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
         MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
         MOVE.put("GRAVITY", GravityMove::new);
+        MOVE.put("DIAGONAL", DiagonalMove::new);
 
-        // vitória
-        // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
+        //vitória
+        //"cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
         WIN.put("MOST_POINTS", cfg -> new MostPointsWin());
         WIN.put("ALIGNMENT", cfg -> new AlignmentWin(cfg.getQuantity()));
 

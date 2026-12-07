@@ -26,10 +26,12 @@ public class GameConfig {
     public static class PlayersConfig{
         int count;
         String[] symbols;
+        String[] directions; //null = jogadores sem direção de movimento
 
         //getters
         public int getCount(){return this.count;}
         public String[] getSymbols(){return this.symbols;}
+        public String[] getDirections(){return this.directions;}
     }
 
     public static class RulesConfig{
