@@ -16,8 +16,8 @@ O projeto tem como objetivo construir uma Engine capaz de interpretar arquivos d
 | Etapa | Data | Status |
 |---|---|---|
 | Checkpoint 1 — Primeiro jogo | 14/10 | ✅ Concluído |
-| Checkpoint 2 — Generalização da Engine | 25/11 | 🚧 Em andamento |
-| Entrega final | 07/12 | ⏳ Não iniciada |
+| Checkpoint 2 — Generalização da Engine | 25/11 | ✅ Concluído |
+| Entrega final | 07/12 | 🚧 Em andamento |
 
 - **Checkpoint 1 — Primeiro jogo:** implementação de um jogo de tabuleiro funcional em Java, executado pelo terminal, com suas principais mecânicas e regras.
 - **Checkpoint 2 — Generalização da Engine:** adaptação da implementação para executar pelo menos dois jogos diferentes a partir de arquivos JSON, compartilhando componentes.
@@ -74,7 +74,29 @@ Após selecionar um jogo, a Engine carregará e validará sua configuração, cr
 
 Ao terminar, o usuário poderá voltar ao menu para selecionar outro jogo.
 
-*Os comandos de compilação e execução serão adicionados após a definição da estrutura final de dependências.*
+A Engine é executada pelo terminal. Ao iniciar, é exibido um menu com os jogos encontrados na pasta `games/`. O usuário escolhe uma partida ou encerra o programa. O menu identifica automaticamente os arquivos `.json`, sem cadastro manual no código.
+
+Após a escolha, a Engine carrega e valida a configuração, cria os componentes e inicia a partida. Ao terminar, o usuário volta ao menu.
+
+### Compilação e execução
+
+Na raiz do projeto, com o `gson-2.11.0.jar` na pasta `lib/`:
+
+**Windows (PowerShell):**
+
+```powershell
+javac -d bin -cp lib\gson-2.11.0.jar (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
+java -cp "bin;lib\gson-2.11.0.jar" Main
+```
+
+**Linux / macOS:**
+
+```bash
+javac -d bin -cp lib/gson-2.11.0.jar $(find src -name "*.java")
+java -cp "bin:lib/gson-2.11.0.jar" Main
+```
+
+Execute sempre a partir da raiz do projeto, porque a Engine procura os jogos na pasta `games/`.
 
 ---
 
@@ -82,7 +104,7 @@ Ao terminar, o usuário poderá voltar ao menu para selecionar outro jogo.
 
 A arquitetura separa a configuração do jogo, a criação dos objetos e a execução da partida.
 
-O fluxo geral previsto para a versão final é:
+O fluxo geral é:
 
 ```text
        INÍCIO DO PROGRAMA
@@ -151,9 +173,11 @@ Entre as verificações previstas estão:
 
 Caso a configuração seja inválida, a Engine deverá apresentar uma mensagem que identifique o problema.
 
+A validação é feita pelo `ConfigValidator` (campos obrigatórios, dimensões, jogadores e símbolos, quantidade de alinhamento e compatibilidade entre regra de jogada e tabuleiro) e pelas fábricas (`GameFactory` e `RuleFactory`), que recusam tipos de tabuleiro, peças e regras desconhecidos. Qualquer erro aparece como mensagem amigável, sem stack trace, e o programa volta ao menu.
+
 ### 4. Instanciação dos componentes
 
-A `GameFactory` será responsável por criar os objetos necessários para a partida com base nas informações validadas.
+A `GameFactory` é responsável por criar os objetos necessários para a partida com base nas informações validadas.
 
 Isso inclui o tabuleiro, os jogadores, as peças, os movimentos e as regras correspondentes.
 
@@ -161,7 +185,7 @@ A escolha dos componentes deverá respeitar a compatibilidade entre eles. Por ex
 
 ### 5. Execução da partida
 
-O `GameManager` será responsável por coordenar a partida.
+O `GameManager` é responsável por coordenar a partida.
 
 De maneira geral, o fluxo de uma jogada será:
 
@@ -169,7 +193,7 @@ De maneira geral, o fluxo de uma jogada será:
 2. Receber uma ação pela interface;
 3. Verificar se o movimento é válido;
 4. Aplicar o movimento ao tabuleiro;
-5. Processar os efeitos da jogada, como capturas ou pontuação;
+5. Processar os efeitos da jogada: captura (se houver) e promoção (se houver)
 6. Verificar as condições de vitória e encerramento;
 7. Determinar o próximo jogador.
 
@@ -217,7 +241,7 @@ Representa uma peça no tabuleiro. É uma classe imutável com:
 
 O símbolo exibido vem do jogador proprietário, a menos que o JSON defina um símbolo próprio para o tipo. É o caso das Damas, onde a dama tem símbolo diferente da peça comum.
 
-O tipo é um texto, e não um `enum`, porque vem do arquivo JSON: assim, um tipo novo não exige alterar o código. O `GameLoader` valida o texto e lança `InvalidConfigurationException` para tipos inexistentes.
+O tipo é um texto, e não um `enum`, porque vem do arquivo JSON: assim, um tipo novo não exige alterar o código. A GameFactory valida o texto e lança `InvalidConfigurationException` para tipos inexistentes.
 
 Os jogos simples usam o tipo `DEFAULT`. Nas Damas, a promoção substitui a peça `MAN` da casa por uma nova peça `KING` do mesmo dono. No Liga dos Pontos, a caixinha fechada guarda uma peça `DEFAULT` do jogador que a fechou.
 
@@ -246,13 +270,24 @@ A arquitetura prevê interfaces para separar responsabilidades:
 
 | Componente | Responsabilidade |
 |---|---|
-| `MoveRule` | Validar e aplicar movimentos |
+| `MoveRule` | Montar a jogada a partir das respostas do jogador, validar e aplicar movimentos |
+| `CaptureRule` | Validar e executar capturas |
+| `PromotionRule` | Trocar uma peça por outra quando ela cumpre uma condição |
 | `TurnRule` | Determinar o próximo jogador |
-| `CaptureRule` | Definir e processar capturas |
 | `WinCondition` | Identificar o vencedor |
 | `EndCondition` | Determinar se a partida terminou |
 
+A `MoveRule` também informa à interface quais perguntas fazer (`requiredInputs`) e monta o `Movement` com as respostas (`buildMovement`). Assim a interface é genérica e não conhece nenhum jogo.
+
 As implementações dessas regras poderão ser reutilizadas por diferentes jogos.
+
+### Jogador — Player
+
+Guarda o símbolo, o identificador (posição no array de jogadores, começando em 0), os pontos e, opcionalmente, uma direção (`Direction`: `UP`, `DOWN`, `LEFT`, `RIGHT`) que define o que é "para frente" para ele. Também guarda o símbolo próprio de certos tipos de peça (por exemplo, o da dama).
+
+### Estado da partida — GameState
+
+Anota de quem é a vez, se a partida terminou e quem venceu (vencedor `null` significa empate). Encerrar a partida e anotar o resultado acontecem juntos (`finish`).
 
 ### Configuração — GameConfig
 
@@ -314,60 +349,83 @@ A configuração atual do Jogo da Velha utiliza o seguinte formato:
 
 ### 3. Entendendo os campos
 
-As tabelas abaixo documentam os campos e valores previstos para a configuração dos jogos.
-
-Os valores marcados com **(WIP)** são planejados, mas ainda não estão disponíveis na implementação. A marcação poderá ser removida quando o respectivo recurso estiver implementado.
+As tabelas abaixo listam todos os campos aceitos e os valores que a Engine reconhece hoje. Um nome que não está na tabela faz o jogo parar com uma mensagem de erro (por exemplo, `Regra de vitória 'SUPER_WIN' não reconhecida.`).
 
 #### Identificação e tabuleiro
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `game` | Nome do jogo. | Texto livre. |
-| `board.type` | Tipo de tabuleiro. | `GRID` (WIP), `WALLS` (WIP). |
-| `board.rows` | Quantidade de linhas. | Inteiro maior que 0. |
-| `board.columns` | Quantidade de colunas. | Inteiro maior que 0. |
-| `board.playableCells` | Casas em que é possível jogar. Opcional: se omitido, todas as casas. | `DARK` (WIP). |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `game` | sim | Nome do jogo, mostrado ao iniciar a partida. | Texto livre. |
+| `board.type` | sim | Tipo de tabuleiro. | `GRID` (só casas), `WALLS` (casas e paredes). |
+| `board.rows` | sim | Quantidade de linhas. | Inteiro maior que 0. |
+| `board.columns` | sim | Quantidade de colunas. | Inteiro maior que 0. |
+
 
 #### Jogadores e peças
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `players.count` | Quantidade de jogadores. | Número inteiro. |
-| `players.symbols` | Símbolos dos jogadores. | Lista de textos, do tamanho de `count`. |
-| `pieces` | Peças do jogo. Opcional: se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças  |
-| `pieces.type` | Tipo da peça. | `DEFAULT`, `MAN`, `KING`  |
-| `pieces.symbol` | Símbolo do tipo. Opcional: se omitido, usa o do jogador. | Texto  |
-| `pieces.player` | Jogador proprietário, contado a partir de 1. | Número inteiro  |
-| `pieces.initialPositions` | Posições iniciais, como [linha, coluna] a partir de 0. | Lista de posições  |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `players.count` | sim | Quantidade de jogadores. | Inteiro, pelo menos 1, igual à quantidade de símbolos. |
+| `players.symbols` | sim | Símbolo de cada jogador, na ordem de jogada. | Lista de textos, sem repetidos. |
+| `players.directions` | não | Para que lado as peças de cada jogador andam. Só para jogos com peças que se movem. | Lista com `UP`, `DOWN`, `LEFT` ou `RIGHT`, um por jogador. |
+| `pieces` | não | Peças do jogo. Se omitido, cada jogador usa peças `DEFAULT`. | Lista de peças. |
+| `pieces.type` | sim (se houver `pieces`) | Tipo da peça. | `DEFAULT`, `MAN` (peça comum), `KING` (dama). |
+| `pieces.symbol` | não | Símbolo próprio do tipo. Se omitido, usa o do jogador. | Texto. |
+| `pieces.player` | sim (se houver `pieces`) | Dono da peça, contado a partir de 1. | Inteiro. |
+| `pieces.initialPositions` | sim (se houver `pieces`) | Onde as peças começam, como `[linha, coluna]` a partir de 0. | Lista de posições (pode ser vazia). |
 
 #### Regras
 
-| Campo | Descrição | Valores / opções |
-|---|---|---|
-| `rules.move` | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY` , `DIAGONAL`  |
-| `rules.capture` | Regra de captura. captura simples, opcional | `DRAUGHTS`  |
-| `rules.promotion` | Regra de promoção de peças. Opcional. | `REACH_OPPOSITE_END`  |
-| `rules.turn` | Alternância dos turnos. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
-| `rules.winCondition.type` | Critério para determinar o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION`  |
-| `rules.winCondition.quantity` | Quantidade de peças alinhadas. Só para `ALIGNMENT`. | Número inteiro. |
-| `rules.endCondition` | Condição de encerramento da partida. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`  |
+| Campo | Obrigatório | Descrição | Valores aceitos |
+|---|---|---|---|
+| `rules.move` | sim | Regra de jogada: o que o jogador informa e o que a jogada faz. | `EMPTY_POSITION`, `WALL_ON_CELL_SIDE`, `GRAVITY`, `DIAGONAL`. |
+| `rules.capture` | não | Regra de captura. | `DRAUGHTS`. |
+| `rules.promotion` | não | Regra de promoção de peças. | `REACH_OPPOSITE_END`. |
+| `rules.turn` | sim | Quem joga depois. | `ALTERNATE`, `EXTRA_TURN_ON_SCORE`. |
+| `rules.winCondition.type` | sim | Critério para decidir o vencedor. | `ALIGNMENT`, `MOST_POINTS`, `ELIMINATION`. |
+| `rules.winCondition.quantity` | só com `ALIGNMENT` | Quantas peças em linha para vencer. | Inteiro maior que 0 que caiba no tabuleiro. |
+| `rules.endCondition` | sim | Quando a partida termina. | `WIN_OR_BOARD_FULL`, `BOARD_FULL`, `WIN`. |
 
 Significado dos valores:
 
-- `EMPTY_POSITION`: posiciona uma peça somente em uma célula vazia.
-- `WALL_ON_CELL_SIDE`: coloca uma parede em um lado de uma célula.
-- `GRAVITY`: o jogador escolhe a coluna e a peça cai até a última linha livre, como no Connect Four.
-- `DIAGONAL`: movimento diagonal das Damas. A peça comum anda uma casa para frente e a dama anda várias casas.
-- `DRAUGHTS`: captura das Damas, obrigatória, em sequência, escolhendo o caminho com mais peças capturadas.
+- `EMPTY_POSITION`: coloca uma peça numa célula vazia.
+- `WALL_ON_CELL_SIDE`: coloca uma parede num lado de uma célula. Exige `board.type` `WALLS`.
+- `GRAVITY`: o jogador escolhe a coluna e a peça cai até a última linha livre.
+- `DIAGONAL`: a peça comum anda uma casa na diagonal para a frente; a dama anda várias casas com o caminho livre.
+- `DRAUGHTS`: captura das Damas, pulando uma peça adversária.
 - `REACH_OPPOSITE_END`: a peça comum que chega à última linha do adversário vira dama.
-- `ALTERNATE`: alterna os jogadores a cada jogada.
-- `EXTRA_TURN_ON_SCORE`: concede outra jogada a quem pontuar.
-- `ALIGNMENT`: vence quem alinhar a quantidade configurada de peças na horizontal, vertical ou diagonal.
-- `MOST_POINTS`: vence quem tiver a maior pontuação.
-- `ELIMINATION`: vence quem for o único com peças no tabuleiro
-- `WIN_OR_BOARD_FULL`: encerra quando alguém vence ou o tabuleiro fica cheio.
-- `BOARD_FULL`: encerra quando o tabuleiro fica cheio.
-- `WIN`: encerra quando alguém vence.
+- `ALTERNATE`: a vez passa para o próximo jogador.
+- `EXTRA_TURN_ON_SCORE`: quem pontua joga de novo.
+- `ALIGNMENT`: vence quem alinhar `quantity` peças na horizontal, vertical ou diagonal.
+- `MOST_POINTS`: vence quem tiver mais pontos.
+- `ELIMINATION`: vence o único jogador que ainda tem peças.
+- `WIN_OR_BOARD_FULL`: termina quando alguém vence ou o tabuleiro enche.
+- `BOARD_FULL`: termina quando o tabuleiro enche.
+- `WIN`: termina quando alguém vence.
+
+#### O que a Engine confere antes de começar
+
+Ao carregar o arquivo, o `ConfigValidator` recusa a configuração, com uma mensagem clara, quando:
+
+- falta um campo obrigatório;
+- `rows` ou `columns` é menor ou igual a 0;
+- `players.count` é menor que 1 ou diferente da quantidade de símbolos;
+- há símbolos repetidos;
+- `ALIGNMENT` está sem `quantity`, ou a `quantity` não cabe no tabuleiro;
+- `WALL_ON_CELL_SIDE` é usado num tabuleiro que não é `WALLS`.
+
+Arquivos com esses erros, para teste, ficam em `testes/invalidos/`.
+
+#### Exemplos
+
+Cada jogo suportado tem seu arquivo completo em `games/`:
+
+| Jogo | Arquivo | Destaques |
+|---|---|---|
+| Jogo da Velha | `games/jogo_da_velha.json` | `GRID` 3x3, `EMPTY_POSITION`, alinhar 3 |
+| Liga dos Pontos | `games/liga_pontos.json` | `WALLS`, `WALL_ON_CELL_SIDE`, `EXTRA_TURN_ON_SCORE`, `MOST_POINTS` |
+| Connect Four | `games/connect_four.json` | `GRID` 6x7, `GRAVITY`, alinhar 4 |
+| Damas Internacionais | `games/damas_internacionais.json` | `GRID` 10x10, `pieces`, `directions`, `DIAGONAL`, `DRAUGHTS`, `REACH_OPPOSITE_END`, `ELIMINATION` |
 
 ### 4. Configurar as mecânicas
 
@@ -403,13 +461,42 @@ Salve o arquivo JSON na pasta `games/` e execute a Engine.
 
 O jogo deverá aparecer automaticamente no menu, desde que sua configuração seja válida e utilize recursos suportados.
 
-> **Importante:** o exemplo do Jogo da Velha representa o formato atualmente utilizado. O formato completo será atualizado para incluir os dados necessários aos demais jogos, como tipos de tabuleiro, peças, movimentos e posições iniciais.
+
+### 7. Exemplo com peças e direções (Damas)
+
+```json
+{
+    "game": "Damas Internacionais",
+    "board": { "type": "GRID", "rows": 10, "columns": 10 },
+    "players": {
+        "count": 2,
+        "symbols": ["x", "o"],
+        "directions": ["DOWN", "UP"]
+    },
+    "pieces": [
+        { "type": "MAN", "player": 1, "initialPositions": [[0, 1], [0, 3]] },
+        { "type": "MAN", "player": 2, "initialPositions": [[9, 0], [9, 2]] },
+        { "type": "KING", "symbol": "X", "player": 1, "initialPositions": [] },
+        { "type": "KING", "symbol": "O", "player": 2, "initialPositions": [] }
+    ],
+    "rules": {
+        "move": "DIAGONAL",
+        "capture": "DRAUGHTS",
+        "promotion": "REACH_OPPOSITE_END",
+        "turn": "ALTERNATE",
+        "winCondition": { "type": "ELIMINATION" },
+        "endCondition": "WIN"
+    }
+}
+```
+
+O exemplo acima é abreviado (o jogo real tem 20 peças por lado). Os itens `KING` com lista vazia só servem para definir o símbolo da dama, usado na promoção.
 
 ---
 
 ## Estrutura do projeto
 
-### Estrutura inicial — Checkpoint 1
+### Estrutura Checkpoint 1
 
 Estrutura utilizada na primeira implementação, antes da separação em pacotes:
 
@@ -431,10 +518,9 @@ javac -d bin src/*.java
 java -cp bin Main
 ```
 
-### Estrutura atual — Checkpoint 2
+### Estrutura Checkpoint 2
 
 ```text
-giuliasme-boardgame_engine/
 ├── README.md
 ├── docs/                  ← diagrama e planejamento
 ├── games/                 ← jogo_da_velha.json e liga_pontos.json
@@ -456,25 +542,26 @@ javac -d bin -cp lib\gson-2.11.0.jar (Get-ChildItem -Path src -Recurse -Filter *
 java -cp "bin;lib\gson-2.11.0.jar" Main
 ```
 
-### Estrutura planejada — Entrega final
+### Estrutura Entrega final
 
 ```text
-giuliasme-boardgame_engine/
 ├── README.md
 ├── docs/                  ← diagrama e planejamento
-├── games/                 ← JSON dos quatro jogos previstos
+├── games/                 ← JSON dos jogos (menu lê esta pasta)
+├── lib/                   ← gson
 └── src/
-    ├── Main.java
-    ├── config/            ← GameConfig, GameLoader, GameFactory e ConfigValidator
+    ├── Main.java          ← menu e laço principal
+    ├── config/            ← GameConfig, GameLoader, ConfigValidator, GameFactory e RuleFactory
     ├── engine/
     │   ├── board/         ← Board, GridBoard e WallsBoard
-    │   ├── core/          ← GameManager, GameState, Player e Position
-    │   ├── piece/         ← abstração Piece e tipos específicos
-    │   ├── movement/      ← Movement e tipos específicos de ação
+    │   ├── core/          ← GameManager, GameState, Player, Piece, Position e Direction
+    │   ├── movement/      ← Movement e suas subclasses
     │   ├── rules/
-    │   │   ├── move/      ← regras de movimentação
-    │   │   ├── turn/      ← regras de turno
+    │   │   ├── move/      ← regras de jogada
     │   │   ├── capture/   ← regras de captura
+    │   │   ├── promotion/ ← regras de promoção
+    │   │   ├── paths/     ← utilitário de caminho diagonal
+    │   │   ├── turn/      ← regras de turno
     │   │   ├── win/       ← condições de vitória
     │   │   └── end/       ← condições de encerramento
     │   └── exceptions/    ← exceções da Engine
@@ -495,14 +582,14 @@ O primeiro checkpoint teve como objetivo desenvolver um jogo funcional em Java, 
 
 Funcionalidades desenvolvidas:
 
-- [x] Tabuleiro;
-- [x] Jogadores;
-- [x] Controle de turnos;
-- [x] Marcações e paredes;
-- [x] Validação de jogadas;
-- [x] Condição de vitória;
-- [x] Condição de encerramento;
-- [x] Execução pelo terminal.
+- Tabuleiro;
+- Jogadores;
+- Controle de turnos;
+- Marcações e paredes;
+- Validação de jogadas;
+- Condição de vitória;
+- Condição de encerramento;
+- Execução pelo terminal.
 
 A implementação inicial utilizava classes diretamente relacionadas à execução do Liga dos Pontos.
 
@@ -515,7 +602,7 @@ Jogos utilizados como referência:
 - Liga dos Pontos;
 - Jogo da Velha.
 
-Principais mudanças planejadas e iniciadas:
+Principais mudanças:
 
 - Separação entre tabuleiro e regras;
 - Criação de interfaces para diferentes comportamentos;
@@ -532,23 +619,31 @@ A etapa final tem como objetivo concluir uma Engine extensível, capaz de interp
 
 Entre os objetivos estão:
 
-- [ ] Configuração completa dos jogos por JSON;
-- [ ] Validação das configurações;
-- [ ] Instanciação dos componentes a partir da configuração;
-- [ ] Suporte a diferentes tipos de tabuleiro e movimentos;
-- [ ] Suporte a regras de captura;
-- [ ] Suporte a condições configuráveis de vitória e encerramento;
-- [ ] Menu dinâmico para seleção dos jogos;
-- [ ] Interface genérica pelo terminal;
-- [ ] Mensagens de erro amigáveis;
-- [ ] Testes com diferentes configurações;
+- [x] Configuração completa dos jogos por JSON;
+- [x] Validação das configurações;
+- [x] Instanciação dos componentes a partir da configuração;
+- [x] Suporte a diferentes tipos de tabuleiro e movimentos;
+- [x] Suporte a regras de captura;
+- [x] Suporte a condições configuráveis de vitória e encerramento;
+- [x] Menu dinâmico para seleção dos jogos;
+- [x] Interface genérica pelo terminal;
+- [x] Mensagens de erro amigáveis;
+- [x] Testes com diferentes configurações;
 - [ ] Demonstração de extensibilidade com um jogo surpresa.
 
 ---
 
+### Limitações conhecidas
+
+- A captura das Damas é simples e opcional: não há captura múltipla, captura obrigatória nem lei da maioria.
+- `ELIMINATION` considera apenas a ausência de peças, não o bloqueio sem jogadas.
+- `board.playableCells` (casas escuras das Damas) não está implementado; a Engine ignora o campo.
+- Nas Damas, não há empate por repetição ou limite de jogadas.
+- O placar só aparece depois que alguém pontua.
+
 ## Roadmap
 
-Jogos previstos para orientar a evolução da Engine:
+Jogos implementados: 
 
 - Liga dos Pontos;
 - Jogo da Velha;
@@ -559,13 +654,206 @@ A implementação desses jogos deverá aproveitar os componentes existentes semp
 
 O objetivo não é criar uma implementação específica para cada jogo, mas ampliar o conjunto de comportamentos suportados pela Engine.
 
+Próximos passos possíveis: captura múltipla e obrigatória nas Damas, casas jogáveis (`playableCells`) e empate por repetição.
+
 ---
 
 ## Diagrama de classes
 
-O diagrama de classes será atualizado conforme a arquitetura da Engine for consolidada.
+### Núcleo da Engine
 
-Arquivo previsto: `docs/diagrama/`.
+```mermaid
+classDiagram
+    class Main
+    class UiManager {
+        +showBoard(Board, Player[])
+        +askMovement(Player, MoveRule) Movement
+        +askGameChoice(String[]) int
+    }
+    class GameLoader {
+        +load(String path) GameConfig
+    }
+    class ConfigValidator {
+        +validate(GameConfig)
+    }
+    class GameConfig
+    class GameFactory {
+        +create(GameConfig, UiManager) GameManager
+    }
+    class RuleFactory {
+        +createMove(String) MoveRule
+        +createTurn(String) TurnRule
+        +createWin(WinConfig) WinCondition
+        +createEnd(String, WinCondition) EndCondition
+        +createCapture(String) CaptureRule
+        +createPromotion(String) PromotionRule
+    }
+    class GameManager {
+        +play()
+    }
+    class GameState {
+        -currentPlayerIndex int
+        -finished boolean
+        -winner Player
+        +finish(Player)
+    }
+    class Player {
+        -symbol String
+        -id int
+        -points int
+        -direction Direction
+    }
+    class Direction {
+        <<enumeration>>
+        UP
+        DOWN
+        LEFT
+        RIGHT
+    }
+    class Piece {
+        -type String
+        -symbol String
+    }
+    class Position {
+        -row int
+        -column int
+    }
+    class Board {
+        <<abstract>>
+        #matrixOcupied Piece[][]
+        +cellExists(Position) boolean
+        +getPiece(Position) Piece
+        +setPiece(Position, Piece)
+        +removePiece(Position)
+        +isBoardFull() boolean
+        +getBoard() String*
+    }
+    class GridBoard
+    class WallsBoard {
+        +setWall(Position, char) List~Position~
+        +isWallOcupied(Position, char) boolean
+    }
+    class Movement {
+        <<abstract>>
+    }
+    class CellMovement
+    class ColumnMovement
+    class WallMovement
+    class PieceMovement
+
+    Main --> UiManager
+    Main --> GameLoader
+    Main --> GameFactory
+    GameLoader --> ConfigValidator
+    GameLoader --> GameConfig
+    GameFactory --> GameConfig
+    GameFactory --> RuleFactory
+    GameFactory ..> GameManager : cria
+    GameFactory ..> Board : cria
+    GameFactory ..> Player : cria
+
+    GameManager o-- Board
+    GameManager o-- Player
+    GameManager *-- GameState
+    GameManager --> UiManager
+    GameManager ..> Movement
+
+    Board <|-- GridBoard
+    Board <|-- WallsBoard
+    Board o-- Piece
+    Piece --> Player : dono
+    Player --> Direction
+    Position ..> Board : endereça
+
+    Movement <|-- CellMovement
+    Movement <|-- ColumnMovement
+    Movement <|-- WallMovement
+    Movement <|-- PieceMovement
+    CellMovement --> Position
+    WallMovement --> Position
+    PieceMovement --> Position
+```
+
+### Regras (interfaces e implementações)
+
+```mermaid
+classDiagram
+    class GameManager
+
+    class MoveRule {
+        <<interface>>
+        +requiredInputs() List~String~
+        +buildMovement(List~String~) Movement
+        +isValid(Board, Movement, Player) boolean
+        +apply(Board, Movement, Player) boolean
+    }
+    class CaptureRule {
+        <<interface>>
+        +isValid(Board, Movement, Player) boolean
+        +apply(Board, Movement, Player) boolean
+    }
+    class PromotionRule {
+        <<interface>>
+        +apply(Board, Movement, Player)
+    }
+    class TurnRule {
+        <<interface>>
+        +nextPlayer(int, int, boolean) int
+    }
+    class WinCondition {
+        <<interface>>
+        +getWinner(Board, Player[]) Player
+    }
+    class EndCondition {
+        <<interface>>
+        +isGameOver(Board, Player[]) boolean
+    }
+
+    class EmptyPositionMove
+    class WallOnCellSideMove
+    class GravityMove
+    class DiagonalMove
+    class DraughtsCapture
+    class ReachOppositeEndPromotion
+    class AlternateTurn
+    class ExtraTurnOnScore
+    class MostPointsWin
+    class AlignmentWin
+    class EliminationWin
+    class BoardFullEnd
+    class WinOrBoardFullEnd
+    class WinEnd
+    class DiagonalPath {
+        +occupiedBetween(Board, Position, Position) List~Position~
+    }
+
+    GameManager o-- MoveRule
+    GameManager o-- CaptureRule : opcional
+    GameManager o-- PromotionRule : opcional
+    GameManager o-- TurnRule
+    GameManager o-- WinCondition
+    GameManager o-- EndCondition
+
+    MoveRule <|.. EmptyPositionMove
+    MoveRule <|.. WallOnCellSideMove
+    MoveRule <|.. GravityMove
+    MoveRule <|.. DiagonalMove
+    CaptureRule <|.. DraughtsCapture
+    PromotionRule <|.. ReachOppositeEndPromotion
+    TurnRule <|.. AlternateTurn
+    TurnRule <|.. ExtraTurnOnScore
+    WinCondition <|.. MostPointsWin
+    WinCondition <|.. AlignmentWin
+    WinCondition <|.. EliminationWin
+    EndCondition <|.. BoardFullEnd
+    EndCondition <|.. WinOrBoardFullEnd
+    EndCondition <|.. WinEnd
+
+    WinOrBoardFullEnd o-- WinCondition : composição
+    WinEnd o-- WinCondition : composição
+    DiagonalMove ..> DiagonalPath
+    DraughtsCapture ..> DiagonalPath
+```
 
 ---
 
