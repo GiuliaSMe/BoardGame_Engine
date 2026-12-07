@@ -1,100 +1,33 @@
 package ui;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-
 import engine.board.Board;
 import engine.core.Player;
 import engine.exceptions.InvalidMoveException;
 import engine.movement.Movement;
 import engine.rules.move.MoveRule;
 
-public class UiManager{
-    private Scanner scanner;
+//contrato da tela: tudo o que a engine precisa pedir ou mostrar ao jogador
+//o GameManager só conhece este contrato, então não sabe se a tela é o terminal (ConsoleUi) ou a janela (SwingUi)
+public interface UiManager {
 
-    public UiManager(Scanner scanner){
-        this.scanner = scanner;
-    }
+    //desenha o tabuleiro e o placar
+    void showBoard(Board board, Player[] players);
 
-    public void showBoard(Board board, Player[] players){
-        if (anyPoints(players)){showScore(players);}
-        System.out.println(board.getBoard());
-    }
+    //faz as perguntas que a regra pedir e devolve a jogada montada pela regra
+    Movement askMovement(Player player, MoveRule moveRule) throws InvalidMoveException;
 
-    //o placar só aparece quando alguém já pontuou (Jogo da Velha nunca mostra)
-    private boolean anyPoints(Player[] players){
-        for (Player p : players){
-            if (p.getPoints() > 0){return true;}
-        }
-        return false;
-    }
+    //mostra uma mensagem de erro (jogada inválida, JSON com problema...)
+    void showError(String errorText);
 
-    private void showScore(Player[] players){
-        List<String> symbols = new ArrayList<>();
-        List<String> points = new ArrayList<>();
-        for (Player p : players){
-            symbols.add(p.getSymbol());
-            points.add(String.valueOf(p.getPoints()));
-        }
-        System.out.println("\nScore:");
-        System.out.println("    " + String.join(" | ", symbols));
-        System.out.println("    " + String.join(" | ", points));
-        System.out.println();
-    }
+    //fim de jogo sem vencedor
+    void showDraw();
 
-    //faz as perguntas que a regra mandar e devolve o Movement que a regra montar
-    //a tela não sabe o que "Linha" ou "Coluna" significam, só repete
-    public Movement askMovement(Player player, MoveRule moveRule) throws InvalidMoveException {
-        System.out.printf("Vez de %s\n\n", player.getSymbol());
+    //fim de jogo com vencedor
+    void showWinner(Player player);
 
-        List<String> answers = new ArrayList<>();
-        
-        for (String question : moveRule.requiredInputs()){
-            System.out.print(question + ": ");
-            answers.add(scanner.nextLine().trim());
-        }
-        return moveRule.buildMovement(answers);
-    }
+    //mostra o menu de jogos e devolve o número escolhido (0 = sair)
+    int askGameChoice(String[] titles);
 
-    public void showError(String errorText){
-        System.out.println(errorText);
-    }
-
-    public void showDraw(){
-        System.out.println("\nFim de jogo! Empate.");
-    }
-
-    //só fala de pontos se o vencedor tem algum (no Jogo da Velha não tem)
-    public void showWinner(Player player){
-        if (player.getPoints() > 0){
-            System.out.printf("\nFim de jogo! %s venceu com %d pontos.\n", player.getSymbol(), player.getPoints());
-        } else {
-            System.out.printf("\nFim de jogo! %s venceu.\n", player.getSymbol());
-        }
-    }
-
-    //mostra o menu de jogos e repete até vir um número válido (0 = sair)
-    //recebe só os títulos; a tela não sabe de onde eles vêm
-    public int askGameChoice(String[] titles){
-        while (true) {
-            System.out.println("\n================================");
-            System.out.println("          BOARD ENGINE");
-            System.out.println("================================\n");
-            System.out.println("Selecione o jogo:\n");
-            for (int i = 0; i < titles.length; i++) {
-                System.out.println((i + 1) + " - " + titles[i]);
-            }
-            System.out.println("0 - Sair\n");
-            System.out.print("Opção: ");
-
-            try {
-                int choice = Integer.parseInt(scanner.nextLine().trim());
-                if (choice >= 0 && choice <= titles.length) {return choice;}
-            } catch (NumberFormatException e) {
-                //cai no "Opção inválida" abaixo
-            }
-            showError("\nOpção inválida.");
-        }
-    }
+    //fecha a tela quando o programa termina (no terminal não precisa fazer nada)
+    default void close() {}
 }

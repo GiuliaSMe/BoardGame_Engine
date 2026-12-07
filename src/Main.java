@@ -1,3 +1,4 @@
+import java.awt.GraphicsEnvironment;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -7,7 +8,10 @@ import config.GameFactory;
 import config.GameLoader;
 import engine.core.GameManager;
 import engine.exceptions.InvalidConfigurationException;
+import ui.BackToMenuException;
+import ui.ConsoleUi;
 import ui.UiManager;
+import ui.swing.SwingUi;
 
 //recepção: lista os JSONs de games/, entrega o escolhido à engine e volta ao menu quando a partida acaba
 //não conhece nenhum jogo pelo nome
@@ -15,23 +19,32 @@ public class Main {
     private static final String GAMES_FOLDER = "games";
 
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in); //um só para o programa inteiro
-        UiManager ui = new UiManager(scanner);
+        UiManager ui = chooseUi(args);
 
         while (true) {
             String[] files = listGames();
             if (files.length == 0) {
-                System.out.println("Nenhum jogo (.json) encontrado na pasta '" + GAMES_FOLDER + "'.");
+                ui.showError("Nenhum jogo (.json) encontrado na pasta '" + GAMES_FOLDER + "'.");
                 return;
             }
 
-            int choice = ui.askGameChoice(titles(files));            
+            int choice = ui.askGameChoice(titles(files));
             if (choice == 0) {
                 System.out.println("Até a próxima!");
+                ui.close();
                 return;
             }
             runGame(GAMES_FOLDER + "/" + files[choice - 1], ui);
         }
+    }
+
+    //janela por padrão; "--terminal" (ou computador sem tela) usa a versão de texto
+    private static UiManager chooseUi(String[] args) {
+        boolean terminal = Arrays.asList(args).contains("--terminal") || GraphicsEnvironment.isHeadless();
+        if (terminal) {
+            return new ConsoleUi(new Scanner(System.in)); //um Scanner só para o programa inteiro
+        }
+        return new SwingUi();
     }
 
     //nomes dos arquivos .json da pasta, em ordem alfabética (vazio se a pasta não existir)
@@ -54,10 +67,12 @@ public class Main {
             GameManager game = GameFactory.create(config, ui);
             System.out.println("\nJogo: " + config.getGame() + "\n");
             game.play();
+        } catch (BackToMenuException e) {
+            //o jogador saiu no meio da partida: não é erro, só volta ao menu
         } catch (InvalidConfigurationException e) {
-            System.out.println("\nErro ao carregar o jogo:\n\n" + e.getMessage());
+            ui.showError("\nErro ao carregar o jogo:\n\n" + e.getMessage());
         } catch (Exception e){
-            System.out.println("\nErro inesperado:\n\n" + e.getMessage());
+            ui.showError("\nErro inesperado:\n\n" + e.getMessage());
         }
     }
 
