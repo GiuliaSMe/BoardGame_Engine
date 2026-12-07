@@ -28,7 +28,7 @@ public class GravityMove implements MoveRule {
     }
 
     //válida se a coluna existe e ainda tem pelo menos uma casa vazia
-    @Override public boolean isValid(Board board, Movement move){
+    @Override public boolean isValid(Board board, Movement move, Player player){
         if (!(move instanceof ColumnMovement)){return false;}
         int column = ((ColumnMovement) move).getColumn();
         return findRow(board, column) != -1;

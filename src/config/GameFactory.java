@@ -52,11 +52,19 @@ public class GameFactory{
     }
 
     //um jogador por símbolo; o id é a posição no array (começa em 0)
-    private static Player[] createPlayers(GameConfig.PlayersConfig cfg){
+    //directions é opcional, mas se vier precisa ter um item por jogador
+    private static Player[] createPlayers(GameConfig.PlayersConfig cfg) throws InvalidConfigurationException {
         String[] symbols = cfg.getSymbols();
+        String[] directions = cfg.getDirections();
+
+        if (directions != null && directions.length != symbols.length) {
+            throw new InvalidConfigurationException("'directions' tem " + directions.length + " itens, mas o jogo tem " + symbols.length + " jogadores.");
+        }
+
         Player[] players = new Player[symbols.length];
         for (int i = 0; i < symbols.length; i++) {
-            players[i] = new Player(symbols[i], i);
+            Direction direction = directions == null ? null : Direction.fromText(directions[i]);
+            players[i] = new Player(symbols[i], i, direction);
         }
         return players;
     }
@@ -73,10 +81,13 @@ public class GameFactory{
             //no JSON o jogador conta a partir de 1; no array, a partir de 0
             int playerNumber = cfg.getPlayer();
             if (playerNumber < 1 || playerNumber > players.length) {
-                throw new InvalidConfigurationException("Peça com jogador " + playerNumber
-                        + ", mas o jogo tem " + players.length + " jogadores.");
+                throw new InvalidConfigurationException("Peça com jogador " + playerNumber + ", mas o jogo tem " + players.length + " jogadores.");
             }
             Player owner = players[playerNumber - 1];
+            //anota o símbolo próprio do tipo (ex: dama), mesmo que não haja peças iniciais dele
+            if (cfg.getSymbol() != null) {
+                owner.setPieceSymbol(cfg.getType(), cfg.getSymbol());
+            }
 
             if (cfg.getInitialPositions() == null) {
                 throw new InvalidConfigurationException("A peça do tipo '" + cfg.getType()

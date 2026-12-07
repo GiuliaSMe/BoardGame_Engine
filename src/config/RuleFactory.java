@@ -44,16 +44,19 @@ public class RuleFactory {
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
         MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
         MOVE.put("GRAVITY", GravityMove::new);
+        MOVE.put("DIAGONAL", DiagonalMove::new);
 
-        // vitória
-        // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
+        //vitória
+        //"cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.
         WIN.put("MOST_POINTS", cfg -> new MostPointsWin());
         WIN.put("ALIGNMENT", cfg -> new AlignmentWin(cfg.getQuantity()));
+        WIN.put("ELIMINATION", cfg -> new EliminationWin());
 
         // fim de jogo
         // "win" é a regra de vitória. O BoardFullEnd não precisa dela, o WinOrBoardFullEnd precisa.
         END.put("BOARD_FULL", win -> new BoardFullEnd());
         END.put("WIN_OR_BOARD_FULL", win -> new WinOrBoardFullEnd(win));
+        END.put("WIN", win -> new WinEnd(win));
     }
 
     // Recebe o nome do turno (ex: "ALTERNATE") e devolve a regra criada.

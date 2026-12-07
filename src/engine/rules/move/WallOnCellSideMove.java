@@ -26,7 +26,7 @@ public class WallOnCellSideMove implements MoveRule {
         return new WallMovement(new Position(row, column), side);
     }
 
-    @Override public boolean isValid(Board board, Movement move){
+    @Override public boolean isValid(Board board, Movement move, Player player){
         WallsBoard walls = asWallsBoard(board);
         WallMovement wall = (WallMovement) move;
         char side = wall.getSide();

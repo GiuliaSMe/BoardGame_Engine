@@ -25,7 +25,7 @@ public class EmptyPositionMove implements MoveRule{
     }
 
     //não pontua, por isso devolve false
-    @Override public boolean isValid(Board board, Movement move){
+    @Override public boolean isValid(Board board, Movement move, Player player){
         if (!(move instanceof CellMovement)){
             return false;
         }

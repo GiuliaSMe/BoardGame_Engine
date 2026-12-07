@@ -12,7 +12,7 @@ import engine.exceptions.InvalidMoveException;
 public interface MoveRule {
 
     //true se a jogada pode ser feita no estado atual do tabuleiro
-    boolean isValid(Board board, Movement move);
+    boolean isValid(Board board, Movement move, Player player);
 
     //aplica a jogada no tabuleiro
     //devolve true se o jogador pontuou (usado pela TurnRule para decidir quem joga depois)
