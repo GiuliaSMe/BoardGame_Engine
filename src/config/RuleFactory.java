@@ -10,7 +10,9 @@ import engine.exceptions.InvalidConfigurationException;
 import engine.rules.turn.*;
 import engine.rules.move.*;   
 import engine.rules.win.*;   
-import engine.rules.end.*;   
+import engine.rules.end.*;  
+import engine.rules.capture.*;
+import engine.rules.promotion.*; 
 
 // O JSON só tem textos, tipo "ALTERNATE".
 // Esta classe lê esse texto e cria a regra de verdade, tipo new AlternateTurn().
@@ -33,6 +35,10 @@ public class RuleFactory {
     // Para criar, precisa receber a regra de vitória
     // (porque "fim quando alguém ganha" precisa saber como se ganha).
     private static final Map<String, Function<WinCondition, EndCondition>> END = new HashMap<>();
+
+    // Lista das regras de CAPTURA e de PROMOÇÃO (opcionais no JSON)
+    private static final Map<String, Supplier<CaptureRule>> CAPTURE = new HashMap<>();
+    private static final Map<String, Supplier<PromotionRule>> PROMOTION = new HashMap<>();
 
     // preenche as três listas
     static {
@@ -57,6 +63,10 @@ public class RuleFactory {
         END.put("BOARD_FULL", win -> new BoardFullEnd());
         END.put("WIN_OR_BOARD_FULL", win -> new WinOrBoardFullEnd(win));
         END.put("WIN", win -> new WinEnd(win));
+
+
+        CAPTURE.put("DRAUGHTS", DraughtsCapture::new);
+        PROMOTION.put("REACH_OPPOSITE_END", ReachOppositeEndPromotion::new);
     }
 
     // Recebe o nome do turno (ex: "ALTERNATE") e devolve a regra criada.
@@ -112,5 +122,21 @@ public class RuleFactory {
 
         // achou: cria a regra, entregando a regra de vitória
         return receita.apply(win);
+    }
+
+    public static CaptureRule createCapture(String name) throws InvalidConfigurationException {
+        Supplier<CaptureRule> receita = CAPTURE.get(name);
+        if (receita == null) {
+            throw new InvalidConfigurationException("Regra de captura '" + name + "' não reconhecida.");
+        }
+        return receita.get();
+    }
+
+    public static PromotionRule createPromotion(String name) throws InvalidConfigurationException {
+        Supplier<PromotionRule> receita = PROMOTION.get(name);
+        if (receita == null) {
+            throw new InvalidConfigurationException("Regra de promoção '" + name + "' não reconhecida.");
+        }
+        return receita.get();
     }
 }
