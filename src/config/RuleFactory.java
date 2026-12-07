@@ -7,9 +7,7 @@ import java.util.function.Function;  // guarda um jeito de criar algo, mas preci
 
 import config.GameConfig.WinConfig;
 import engine.exceptions.InvalidConfigurationException;
-import engine.rules.turn.AlternateTurn;
-import engine.rules.turn.ExtraTurnOnScore;
-import engine.rules.turn.TurnRule;
+import engine.rules.turn.*;
 import engine.rules.move.*;   
 import engine.rules.win.*;   
 import engine.rules.end.*;   
@@ -45,6 +43,7 @@ public class RuleFactory {
         // jogada: nome do JSON -> classe que vai ser criada
         MOVE.put("EMPTY_POSITION", EmptyPositionMove::new);
         MOVE.put("WALL_ON_CELL_SIDE", WallOnCellSideMove::new);
+        MOVE.put("GRAVITY", GravityMove::new);
 
         // vitória
         // "cfg" é o pedaço winCondition do JSON. O MostPointsWin não precisa dele.

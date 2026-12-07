@@ -76,4 +76,5 @@ public class GameManager{
         if (state.getWinner() == null) {ui.showDraw();}
         else {ui.showWinner(state.getWinner());}
     }
+    
 }

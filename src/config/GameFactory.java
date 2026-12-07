@@ -1,14 +1,12 @@
 package config;
 
+import java.util.Set;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiFunction; //guarda um jeito de criar algo que precisa receber DOIS valores (linhas e colunas)
 
-import engine.board.Board;
-import engine.board.GridBoard;
-import engine.board.WallsBoard;
-import engine.core.GameManager;
-import engine.core.Player;
+import engine.board.*;
+import engine.core.*;
 import engine.exceptions.InvalidConfigurationException;
 import engine.rules.end.EndCondition;
 import engine.rules.move.MoveRule;
@@ -23,6 +21,9 @@ public class GameFactory{
     //nome do JSON -> jeito de criar o tabuleiro (recebe linhas e colunas)
     private static final Map<String, BiFunction<Integer, Integer, Board>> BOARD = new HashMap<>();
 
+    //tipos de peça aceitos no JSON (só nomes, sem comportamento)
+    private static final Set<String> PIECE_TYPES = Set.of("DEFAULT", "MAN", "KING");
+
     static {
         BOARD.put("GRID", GridBoard::new);
         BOARD.put("WALLS", WallsBoard::new);
@@ -31,6 +32,7 @@ public class GameFactory{
     public static GameManager create(GameConfig config, UiManager ui) throws InvalidConfigurationException {
         Board board = createBoard(config.getBoard());
         Player[] players = createPlayers(config.getPlayers());
+        placeInitialPieces(config.getPieces(), board, players);        
 
         MoveRule moveRule = RuleFactory.createMove(config.getRules().getMove());
         TurnRule turnRule = RuleFactory.createTurn(config.getRules().getTurn());
@@ -40,7 +42,7 @@ public class GameFactory{
         return new GameManager(board, players, moveRule, turnRule, win, end, ui);
     }
 
-    private static Board createBoard(GameConfig.BoardConfig cfg) throws InvalidConfigurationException {
+    private static Board createBoard(GameConfig.BoardConfig cfg) throws InvalidConfigurationException{
         BiFunction<Integer, Integer, Board> receita = BOARD.get(cfg.getType());
 
         if (receita == null) {
@@ -50,12 +52,55 @@ public class GameFactory{
     }
 
     //um jogador por símbolo; o id é a posição no array (começa em 0)
-    private static Player[] createPlayers(GameConfig.PlayersConfig cfg) {
+    private static Player[] createPlayers(GameConfig.PlayersConfig cfg){
         String[] symbols = cfg.getSymbols();
         Player[] players = new Player[symbols.length];
         for (int i = 0; i < symbols.length; i++) {
             players[i] = new Player(symbols[i], i);
         }
         return players;
+    }
+
+    //coloca as peças iniciais; pieces null = jogo sem peças iniciais (Velha, Liga dos Pontos, Connect Four)
+    private static void placeInitialPieces(GameConfig.PieceConfig[] pieces, Board board, Player[] players) throws InvalidConfigurationException{
+        if (pieces == null) {return;}
+
+        for (GameConfig.PieceConfig cfg : pieces) {
+            if (!PIECE_TYPES.contains(cfg.getType())) {
+                throw new InvalidConfigurationException("Tipo de peça '" + cfg.getType() + "' não reconhecido.");
+            }
+
+            //no JSON o jogador conta a partir de 1; no array, a partir de 0
+            int playerNumber = cfg.getPlayer();
+            if (playerNumber < 1 || playerNumber > players.length) {
+                throw new InvalidConfigurationException("Peça com jogador " + playerNumber
+                        + ", mas o jogo tem " + players.length + " jogadores.");
+            }
+            Player owner = players[playerNumber - 1];
+
+            if (cfg.getInitialPositions() == null) {
+                throw new InvalidConfigurationException("A peça do tipo '" + cfg.getType()
+                        + "' não tem 'initialPositions'.");
+            }
+
+            for (int[] xy : cfg.getInitialPositions()) {
+                if (xy == null || xy.length != 2) {
+                    throw new InvalidConfigurationException("Posição inicial inválida: cada posição deve ser [linha, coluna].");
+                }
+                Position position = new Position(xy[0], xy[1]);
+
+                if (!board.cellExists(position)) {
+                    throw new InvalidConfigurationException("Posição inicial " + position + " não existe no tabuleiro.");
+                }
+                if (board.isCellOcupied(position)) {
+                    throw new InvalidConfigurationException("Posição inicial " + position + " já está ocupada.");
+                }
+
+                Piece piece = cfg.getSymbol() != null
+                        ? new Piece(owner, cfg.getType(), cfg.getSymbol())
+                        : new Piece(owner, cfg.getType());
+                board.setPiece(position, piece);
+            }
+        }
     }
 }

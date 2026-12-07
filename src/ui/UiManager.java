@@ -73,4 +73,28 @@ public class UiManager{
             System.out.printf("\nFim de jogo! %s venceu.\n", player.getSymbol());
         }
     }
+
+    //mostra o menu de jogos e repete até vir um número válido (0 = sair)
+    //recebe só os títulos; a tela não sabe de onde eles vêm
+    public int askGameChoice(String[] titles){
+        while (true) {
+            System.out.println("\n================================");
+            System.out.println("          BOARD ENGINE");
+            System.out.println("================================\n");
+            System.out.println("Selecione o jogo:\n");
+            for (int i = 0; i < titles.length; i++) {
+                System.out.println((i + 1) + " - " + titles[i]);
+            }
+            System.out.println("0 - Sair\n");
+            System.out.print("Opção: ");
+
+            try {
+                int choice = Integer.parseInt(scanner.nextLine().trim());
+                if (choice >= 0 && choice <= titles.length) {return choice;}
+            } catch (NumberFormatException e) {
+                //cai no "Opção inválida" abaixo
+            }
+            showError("\nOpção inválida.");
+        }
+    }
 }
