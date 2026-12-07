@@ -16,6 +16,7 @@ public class GameLoader {
         try{
             FileReader reader = new FileReader(path);
             GameConfig config = new Gson().fromJson(reader, GameConfig.class);
+            ConfigValidator.validate(config); // confere se o JSON está completo antes de usar
             return config;
         }
         catch (IOException e){
