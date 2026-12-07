@@ -6,8 +6,7 @@ import config.GameFactory;
 import engine.core.GameManager;
 import ui.UiManager;
 
-//só serve de testes, ainda nao gera nenhum jogo pelo json, mas tá lendo ele corretamente
-
+// carrega o JSON, monta o jogo e roda a partida.
 public class Main {
     public static void main(String[] args) {
         try {
@@ -17,7 +16,10 @@ public class Main {
             game.play();
 
         } catch (InvalidConfigurationException e) {
-            System.out.println("Erro na configuração: " + e.getMessage());
-        }
+            System.out.println("Erro na configuração -> " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Erro inesperado: " + e.getMessage());
+        } 
+
     }
 }
