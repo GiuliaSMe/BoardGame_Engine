@@ -18,7 +18,7 @@ public class Main {
         } catch (InvalidConfigurationException e) {
             System.out.println("Erro na configuração -> " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("Erro inesperado: " + e.getMessage());
+            System.out.println("Erro inesperado -> " + e.getMessage());
         } 
 
     }
