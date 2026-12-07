@@ -23,7 +23,7 @@ public class GameLoader {
             throw new InvalidConfigurationException("Não foi possível abrir o arquivo '" + path + "'. Verifique se ele existe.");
         }
         catch (JsonSyntaxException e){
-            throw new InvalidConfigurationException("O arquivo '" + path + "' não é um JSON válido: " + e.getMessage());
+            throw new InvalidConfigurationException("O arquivo '" + path + "' não é um JSON válido. Confira vírgulas, aspas e chaves. ");
         }
     }
 }

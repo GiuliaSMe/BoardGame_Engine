@@ -360,7 +360,6 @@ As tabelas abaixo listam todos os campos aceitos e os valores que a Engine recon
 | `board.rows` | sim | Quantidade de linhas. | Inteiro maior que 0. |
 | `board.columns` | sim | Quantidade de colunas. | Inteiro maior que 0. |
 
-
 #### Jogadores e peças
 
 | Campo | Obrigatório | Descrição | Valores aceitos |
