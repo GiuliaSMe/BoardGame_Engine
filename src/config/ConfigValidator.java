@@ -56,6 +56,31 @@ public class ConfigValidator {
         require(config.getRules().getWinCondition(), "rules.winCondition");
         require(config.getRules().getWinCondition().getType(), "rules.winCondition.type");
 
+        // ----- consistência: os campos precisam fazer sentido juntos-----
+        String winType = config.getRules().getWinCondition().getType();
+        int quantity = config.getRules().getWinCondition().getQuantity();
+        int rows = config.getBoard().getRows();
+        int columns = config.getBoard().getColumns();
+
+        // alinhamento precisa de uma quantidade positiva
+        if ("ALIGNMENT".equals(winType) && quantity <= 0) {
+            fail("rules.winCondition.quantity precisa ser maior que 0 para o alinhamento.");
+        }
+
+        // não dá para alinhar mais peças do que cabem no tabuleiro
+        if ("ALIGNMENT".equals(winType) && quantity > rows && quantity > columns) {
+            fail("não é possível alinhar " + quantity + " peças num tabuleiro "
+                 + rows + "x" + columns + ".");
+        }
+
+        // jogada de parede só funciona em tabuleiro com paredes
+        String move = config.getRules().getMove();
+        String boardType = config.getBoard().getType();
+        if ("WALL_ON_CELL_SIDE".equals(move) && !"WALLS".equals(boardType)) {
+            fail("a jogada WALL_ON_CELL_SIDE precisa de um tabuleiro do tipo WALLS.");
+        }
+
+
     }
 
     // se o valor estiver faltando (null), dá erro dizendo qual campo
