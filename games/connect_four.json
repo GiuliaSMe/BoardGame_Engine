@@ -3,8 +3,8 @@
 
     "board": { 
         "type": "GRID", 
-        "rows": 6, 
-        "columns": 7 
+        "rows": 4, 
+        "columns": 4 
     },
 
     "players": { 
