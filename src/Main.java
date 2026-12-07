@@ -56,6 +56,8 @@ public class Main {
             game.play();
         } catch (InvalidConfigurationException e) {
             System.out.println("\nErro ao carregar o jogo:\n\n" + e.getMessage());
+        } catch (Exception e){
+            System.out.println("\nErro inesperado:\n\n" + e.getMessage());
         }
     }
 
